@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>দৈনন্দিন হিসাব</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --income: #15803d;
+      --expense: #b91c1c;
+      --balance: #1d4ed8;
+      --debt: #b45309;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 42px;
+    }
+
+    header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .month-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .month-bar label {
+      margin: 0;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .month-bar select {
+      flex: 1;
+      max-width: 220px;
+      padding: 8px 10px;
+      font-size: 0.92rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .summary-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .summary-card .label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .summary-card .val {
+      font-size: 0.98rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .income-val { color: var(--income); }
+    .expense-val { color: var(--expense); }
+    .balance-val { color: var(--balance); }
+    .debt-val { color: var(--debt); }
+
+    .box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .box h2 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 1rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .cat-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .cat-row select {
+      flex: 1;
+      padding: 10px 8px;
+      font-size: 0.92rem;
+    }
+
+    .btn-add-cat {
+      padding: 10px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: #eef2ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-add {
+      flex: 1;
+      padding: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+      background: var(--income);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .btn-add.editing {
+      background: #1d4ed8;
+    }
+
+    .btn-debt {
+      flex: 1;
+      padding: 12px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #fff;
+      background: var(--debt);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .btn-cancel {
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #374151;
+      background: #e5e7eb;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .debt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .debt-item {
+      border: 1px solid #fde68a;
+      background: #fffbeb;
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .debt-item.settled {
+      border-color: var(--border);
+      background: #f9fafb;
+      opacity: 0.78;
+    }
+
+    .debt-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .debt-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .debt-right {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .debt-due {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--debt);
+      white-space: nowrap;
+    }
+
+    .debt-due.zero {
+      color: var(--income);
+    }
+
+    .debt-actions {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pay-btn {
+      background: #15803d;
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hist-btn {
+      background: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cat-summary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cat-summary-item {
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cat-summary-name {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .cat-summary-totals {
+      text-align: right;
+      font-size: 0.84rem;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 10px 38px 10px 12px;
+      font-size: 0.95rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #ffffff;
+    }
+
+    .btn-clear-search {
+      position: absolute;
+      right: 8px;
+      background: #e5e7eb;
+      color: #374151;
+      border: none;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+
+    .btn-export {
+      padding: 8px 12px;
+      border: 1px solid #1d4ed8;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .backup-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn-backup {
+      padding: 10px 12px;
+      border: 1px solid #0f172a;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-restore {
+      padding: 10px 12px;
+      border: 1px solid #047857;
+      background: #ecfdf5;
+      color: #047857;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tx-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tx-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .tx-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .tx-right {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .tx-amt {
+      font-weight: 700;
+      font-size: 0.98rem;
+      white-space: nowrap;
+    }
+
+    .tx-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .edit-btn {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .del-btn {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 14px;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>দৈনন্দিন হিসাব (মোবাইল)</h1>
+  </header>
+
+  <div class="container">
+    <div class="month-bar">
+      <label for="monthFilter">মাস নির্বাচন:</label>
+      <select id="monthFilter">
+        <option value="সব">সব মাস</option>
+      </select>
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="label">মোট আয়</div>
+        <div class="val income-val" id="totalIncome">৳0</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">মোট খরচ</div>
+        <div class="val expense-val" id="totalExpense">৳0</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">ব্যালেন্স</div>
+        <div class="val balance-val" id="netBalance">৳0</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">মোট ঋণ/বাকি</div>
+        <div class="val debt-val" id="totalDebt">৳0</div>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2 id="formHeading">নতুন হিসাব যোগ করুন</h2>
+      <form id="txForm">
+        <div class="row">
+          <div class="field">
+            <label for="date">তারিখ</label>
+            <input type="date" id="date" required />
+          </div>
+          <div class="field">
+            <label for="type">ধরন</label>
+            <select id="type">
+              <option value="খরচ">খরচ</option>
+              <option value="আয়">আয়</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="category">খাত</label>
+            <div class="cat-row">
+              <select id="category"></select>
+              <button type="button" class="btn-add-cat" id="addCatBtn">+ খাত</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="amount">টাকা (৳)</label>
+            <input type="number" id="amount" step="0.01" min="0.01" placeholder="0.00" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="desc">বিবরণ (ঐচ্ছিক)</label>
+          <input type="text" id="desc" placeholder="যেমন: দুপুরের খাবার বা জ্বালানি" />
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-add" id="submitBtn">+ হিসাব যুক্ত করুন</button>
+          <button type="button" class="btn-cancel" id="cancelEditBtn" style="display: none;">বাতিল</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="box">
+      <h2>ঋণ / বাকি যোগ করুন (মুদি দোকান বা ব্যক্তি)</h2>
+      <form id="debtForm">
+        <div class="row">
+          <div class="field">
+            <label for="debtDate">তারিখ</label>
+            <input type="date" id="debtDate" required />
+          </div>
+          <div class="field">
+            <label for="debtParty">দোকান / ব্যক্তির নাম</label>
+            <input type="text" id="debtParty" list="debtPartyList" placeholder="যেমন: করিম মুদি দোকান" required />
+            <datalist id="debtPartyList"></datalist>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="debtAmount">ঋণের পরিমাণ (৳)</label>
+            <input type="number" id="debtAmount" step="0.01" min="0.01" placeholder="0.00" required />
+          </div>
+          <div class="field">
+            <label for="debtNote">বিবরণ (ঐচ্ছিক)</label>
+            <input type="text" id="debtNote" placeholder="যেমন: চাল, ডাল, তেল বাকি" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-debt">+ ঋণ/বাকি খাতায় তুলুন</button>
+      </form>
+    </div>
+
+    <div class="box">
+      <h2>চলমান ঋণ / বাকি তালিকা</h2>
+      <div class="debt-list" id="debtList"></div>
+    </div>
+
+    <div class="box">
+      <h2>খাতভিত্তিক সারাংশ</h2>
+      <div class="cat-summary-list" id="catSummaryList"></div>
+    </div>
+
+    <div class="backup-bar">
+      <button type="button" class="btn-backup" id="backupJsonBtn">ব্যাকআপ JSON</button>
+      <button type="button" class="btn-restore" id="restoreJsonBtn">রিস্টোর JSON</button>
+      <input type="file" id="restoreFileInput" accept="application/json,.json" style="display: none;" />
+    </div>
+
+    <div class="search-box">
+      <input
+        type="search"
+        id="searchInput"
+        placeholder="খাত, বিবরণ বা তারিখ দিয়ে খুঁজুন..."
+        autocomplete="off"
+      />
+      <button type="button" class="btn-clear-search" id="clearSearchBtn" aria-label="খোঁজা মুছুন">✕</button>
+    </div>
+
+    <div class="toolbar">
+      <button class="filter-btn active" data-filter="সব">সব</button>
+      <button class="filter-btn" data-filter="আয়">আয়</button>
+      <button class="filter-btn" data-filter="খরচ">খরচ</button>
+      <button class="btn-export" id="exportBtn" type="button">CSV নামান</button>
+    </div>
+
+    <div class="tx-list" id="txList"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "daily_accounts_mobile_v2";
+    const CAT_STORAGE_KEY = "daily_accounts_categories_v1";
+    const DEBT_STORAGE_KEY = "daily_accounts_debts_v1";
+
+    const DEFAULT_CATEGORIES = [
+      "জ্বালানি / গাড়ি",
+      "খাবার / নাস্তা",
+      "ওভারটাইম / আয়",
+      "বাড়ি / সংসার",
+      "ঋণ পরিশোধ",
+      "অন্যান্য"
+    ];
+
+    let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let categories = JSON.parse(localStorage.getItem(CAT_STORAGE_KEY) || "null");
+    if (!Array.isArray(categories) || categories.length === 0) {
+      categories = [...DEFAULT_CATEGORIES];
+    }
+
+    let debts = JSON.parse(localStorage.getItem(DEBT_STORAGE_KEY) || "[]");
+    if (!Array.isArray(debts)) debts = [];
+
+    let currentFilter = "সব";
+    let currentMonth = "সব";
+    let searchQuery = "";
+    let editingId = null;
+
+    const monthFilter = document.getElementById("monthFilter");
+    const dateInput = document.getElementById("date");
+    const debtDateInput = document.getElementById("debtDate");
+    const typeInput = document.getElementById("type");
+    const categoryInput = document.getElementById("category");
+    const addCatBtn = document.getElementById("addCatBtn");
+    const amountInput = document.getElementById("amount");
+    const descInput = document.getElementById("desc");
+    const form = document.getElementById("txForm");
+    const formHeading = document.getElementById("formHeading");
+    const submitBtn = document.getElementById("submitBtn");
+    const cancelEditBtn = document.getElementById("cancelEditBtn");
+    const debtForm = document.getElementById("debtForm");
+    const debtPartyInput = document.getElementById("debtParty");
+    const debtPartyList = document.getElementById("debtPartyList");
+    const debtAmountInput = document.getElementById("debtAmount");
+    const debtNoteInput = document.getElementById("debtNote");
+    const debtList = document.getElementById("debtList");
+    const catSummaryList = document.getElementById("catSummaryList");
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const txList = document.getElementById("txList");
+    const backupJsonBtn = document.getElementById("backupJsonBtn");
+    const restoreJsonBtn = document.getElementById("restoreJsonBtn");
+    const restoreFileInput = document.getElementById("restoreFileInput");
+
+    const todayISO = new Date().toISOString().slice(0, 10);
+    dateInput.value = todayISO;
+    debtDateInput.value = todayISO;
+
+    function saveRecords() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function saveCategories() {
+      localStorage.setItem(CAT_STORAGE_KEY, JSON.stringify(categories));
+    }
+
+    function saveDebts() {
+      localStorage.setItem(DEBT_STORAGE_KEY, JSON.stringify(debts));
+    }
+
+    function resetFormMode() {
+      editingId = null;
+      formHeading.textContent = "নতুন হিসাব যোগ করুন";
+      submitBtn.textContent = "+ হিসাব যুক্ত করুন";
+      submitBtn.classList.remove("editing");
+      cancelEditBtn.style.display = "none";
+      amountInput.value = "";
+      descInput.value = "";
+      dateInput.value = new Date().toISOString().slice(0, 10);
+    }
+
+    function renderCategories(selectedValue = null) {
+      if (!categories.includes("ঋণ পরিশোধ")) {
+        categories.push("ঋণ পরিশোধ");
+        saveCategories();
+      }
+      categoryInput.innerHTML = categories
+        .map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`)
+        .join("");
+      if (selectedValue && categories.includes(selectedValue)) {
+        categoryInput.value = selectedValue;
+      }
+    }
+
+    function renderMonths() {
+      const monthSet = new Set(
+        records
+          .map((r) => (r.date || "").slice(0, 7))
+          .filter((m) => /^\d{4}-\d{2}$/.test(m))
+      );
+      debts.forEach((d) => {
+        const dm = (d.date || "").slice(0, 7);
+        if (/^\d{4}-\d{2}$/.test(dm)) monthSet.add(dm);
+      });
+      const currentVal = dateInput.value.slice(0, 7);
+      if (/^\d{4}-\d{2}$/.test(currentVal)) {
+        monthSet.add(currentVal);
+      }
+
+      const sortedMonths = Array.from(monthSet).sort().reverse();
+      monthFilter.innerHTML =
+        `<option value="সব">সব মাস</option>` +
+        sortedMonths.map((m) => `<option value="${m}">${m}</option>`).join("");
+
+      if (currentMonth !== "সব" && monthSet.has(currentMonth)) {
+        monthFilter.value = currentMonth;
+      } else {
+        currentMonth = "সব";
+        monthFilter.value = "সব";
+      }
+    }
+
+    function formatMoney(num) {
+      return "৳" + Number(num || 0).toLocaleString("en-BD", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function getMonthFilteredRecords() {
+      if (currentMonth === "সব") return records;
+      return records.filter((r) => (r.date || "").startsWith(currentMonth));
+    }
+
+    function matchesSearch(record) {
+      const q = searchQuery.trim().toLowerCase();
+      if (!q) return true;
+      const haystack = [
+        record.category || "",
+        record.desc || "",
+        record.date || "",
+        record.type || ""
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(q);
+    }
+
+    function renderPartyDatalist() {
+      const parties = Array.from(new Set(debts.map((d) => d.party).filter(Boolean)));
+      debtPartyList.innerHTML = parties.map((p) => `<option value="${escapeHtml(p)}"></option>`).join("");
+    }
+
+    function renderDebts() {
+      renderPartyDatalist();
+
+      const totalRemaining = debts.reduce((sum, d) => sum + Math.max(0, Number(d.remaining || 0)), 0);
+      document.getElementById("totalDebt").textContent = formatMoney(totalRemaining);
+
+      if (debts.length === 0) {
+        debtList.innerHTML = `<div class="empty">কোনো ঋণ বা বাকির হিসাব নেই।</div>`;
+        return;
+      }
+
+      const sorted = debts.slice().sort((a, b) => {
+        const aRem = Number(a.remaining || 0);
+        const bRem = Number(b.remaining || 0);
+        if (aRem > 0 && bRem <= 0) return -1;
+        if (aRem <= 0 && bRem > 0) return 1;
+        return String(b.date || "").localeCompare(String(a.date || ""));
+      });
+
+      debtList.innerHTML = sorted
+        .map((d) => {
+          const rem = Math.max(0, Number(d.remaining || 0));
+          const settled = rem <= 0;
+          const payCount = Array.isArray(d.payments) ? d.payments.length : 0;
+
+          return `
+            <div class="debt-item ${settled ? "settled" : ""}">
+              <div>
+                <div class="debt-name">${escapeHtml(d.party)}</div>
+                <div class="debt-meta">
+                  তারিখ: ${escapeHtml(d.date)} • মূল ঋণ: ${formatMoney(d.initialAmount)}
+                  ${d.note ? " • " + escapeHtml(d.note) : ""}
+                  ${payCount > 0 ? " • পরিশোধ: " + payCount + " বার" : ""}
+                </div>
+              </div>
+              <div class="debt-right">
+                <div class="debt-due ${settled ? "zero" : ""}">
+                  ${settled ? "পরিশোধিত" : "বাকি: " + formatMoney(rem)}
+                </div>
+                <div class="debt-actions">
+                  ${!settled ? `<button class="pay-btn" onclick="payDebt('${d.id}')">পরিশোধ</button>` : ""}
+                  <button class="hist-btn" onclick="showDebtHistory('${d.id}')">হিসাব</button>
+                  <button class="del-btn" onclick="deleteDebt('${d.id}')">মুছুন</button>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    window.payDebt = function (id) {
+      const debt = debts.find((d) => d.id === id);
+      if (!debt) return;
+      const rem = Number(debt.remaining || 0);
+      if (rem <= 0) return;
+
+      const input = prompt(`${debt.party}-এর বাকি আছে ${formatMoney(rem)}।\nকত টাকা পরিশোধ করছেন?`, String(rem));
+      if (input === null) return;
+
+      const payAmt = parseFloat(input);
+      if (isNaN(payAmt) || payAmt <= 0) {
+        alert("সঠিক টাকার পরিমাণ লিখুন।");
+        return;
+      }
+
+      const actualPay = Math.min(payAmt, rem);
+      debt.remaining = Number((rem - actualPay).toFixed(2));
+      if (!Array.isArray(debt.payments)) debt.payments = [];
+
+      const payDate = new Date().toISOString().slice(0, 10);
+      debt.payments.push({
+        id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 5),
+        date: payDate,
+        amount: actualPay
+      });
+
+      const addToExpense = confirm("এই পরিশোধের টাকা কি দৈনন্দিন 'খরচ' হিসেবেও যুক্ত করবেন?");
+      if (addToExpense) {
+        if (!categories.includes("ঋণ পরিশোধ")) {
+          categories.push("ঋণ পরিশোধ");
+          saveCategories();
+          renderCategories(categoryInput.value);
+        }
+        records.push({
+          id: String(Date.now()) + "_pay_" + Math.random().toString(36).slice(2, 5),
+          date: payDate,
+          type: "খরচ",
+          category: "ঋণ পরিশোধ",
+          amount: actualPay,
+          desc: `${debt.party} ঋণ পরিশোধ`
+        });
+        saveRecords();
+      }
+
+      saveDebts();
+      render();
+      alert(`${debt.party}-এর ${formatMoney(actualPay)} পরিশোধ হয়েছে। অবশিষ্ট বাকি: ${formatMoney(debt.remaining)}`);
+    };
+
+    window.showDebtHistory = function (id) {
+      const debt = debts.find((d) => d.id === id);
+      if (!debt) return;
+      const payments = Array.isArray(debt.payments) ? debt.payments : [];
+      const lines = [
+        `নাম: ${debt.party}`,
+        `মূল ঋণ: ${formatMoney(debt.initialAmount)} (${debt.date})`,
+        `অবশিষ্ট বাকি: ${formatMoney(debt.remaining)}`,
+        "",
+        payments.length ? "পরিশোধের ইতিহাস:" : "এখনও কোনো পরিশোধ হয়নি।"
+      ];
+      payments.forEach((p, idx) => {
+        lines.push(`${idx + 1}. ${p.date} — ${formatMoney(p.amount)}`);
+      });
+      alert(lines.join("\n"));
+    };
+
+    window.deleteDebt = function (id) {
+      const debt = debts.find((d) => d.id === id);
+      if (!debt) return;
+      if (!confirm(`${debt.party}-এর এই ঋণের হিসাবটি মুছে ফেলবেন?`)) return;
+      debts = debts.filter((d) => d.id !== id);
+      saveDebts();
+      render();
+    };
+
+    function renderCategorySummary(monthRecords) {
+      const map = new Map();
+
+      monthRecords.forEach((r) => {
+        const cat = r.category || "অন্যান্য";
+        if (!map.has(cat)) {
+          map.set(cat, { income: 0, expense: 0 });
+        }
+        const entry = map.get(cat);
+        if (r.type === "আয়") entry.income += Number(r.amount);
+        else if (r.type === "খরচ") entry.expense += Number(r.amount);
+      });
+
+      const items = Array.from(map.entries()).filter(([, totals]) => {
+        if (currentFilter === "আয়") return totals.income > 0;
+        if (currentFilter === "খরচ") return totals.expense > 0;
+        return totals.income > 0 || totals.expense > 0;
+      });
+
+      if (items.length === 0) {
+        catSummaryList.innerHTML = `<div class="empty">খাতভিত্তিক কোনো হিসাব নেই।</div>`;
+        return;
+      }
+
+      catSummaryList.innerHTML = items
+        .map(([cat, totals]) => {
+          const incomeLine =
+            currentFilter !== "খরচ"
+              ? `<div class="income-val">আয়: ${formatMoney(totals.income)}</div>`
+              : "";
+          const expenseLine =
+            currentFilter !== "আয়"
+              ? `<div class="expense-val">খরচ: ${formatMoney(totals.expense)}</div>`
+              : "";
+          return `
+            <div class="cat-summary-item">
+              <div class="cat-summary-name">${escapeHtml(cat)}</div>
+              <div class="cat-summary-totals">
+                ${incomeLine}
+                ${expenseLine}
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function render() {
+      renderMonths();
+      const monthRecords = getMonthFilteredRecords();
+
+      let income = 0;
+      let expense = 0;
+
+      monthRecords.forEach((r) => {
+        if (r.type === "আয়") income += Number(r.amount);
+        else if (r.type === "খরচ") expense += Number(r.amount);
+      });
+
+      document.getElementById("totalIncome").textContent = formatMoney(income);
+      document.getElementById("totalExpense").textContent = formatMoney(expense);
+      document.getElementById("netBalance").textContent = formatMoney(income - expense);
+
+      renderDebts();
+      renderCategorySummary(monthRecords);
+
+      clearSearchBtn.style.display = searchQuery.trim() ? "flex" : "none";
+
+      const filtered = monthRecords.filter((r) => {
+        const typeMatch = currentFilter === "সব" ? true : r.type === currentFilter;
+        return typeMatch && matchesSearch(r);
+      });
+
+      if (filtered.length === 0) {
+        txList.innerHTML = `<div class="empty">এই ফিল্টার বা খোঁজে কোনো হিসাব পাওয়া যায়নি।</div>`;
+        return;
+      }
+
+      txList.innerHTML = filtered
+        .slice()
+        .reverse()
+        .map((r) => {
+          const amtClass = r.type === "আয়" ? "income-val" : "expense-val";
+          const sign = r.type === "আয়" ? "+" : "-";
+          return `
+            <div class="tx-item">
+              <div>
+                <div class="tx-title">${escapeHtml(r.category)}${r.desc ? " — " + escapeHtml(r.desc) : ""}</div>
+                <div class="tx-meta">${escapeHtml(r.date)} • ${escapeHtml(r.type)}</div>
+              </div>
+              <div class="tx-right">
+                <div class="tx-amt ${amtClass}">${sign}${formatMoney(r.amount)}</div>
+                <div class="tx-btns">
+                  <button class="edit-btn" onclick="startEditRecord('${r.id}')">সম্পাদনা</button>
+                  <button class="del-btn" onclick="deleteRecord('${r.id}')">মুছুন</button>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    searchInput.addEventListener("input", () => {
+      searchQuery = searchInput.value;
+      render();
+    });
+
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      searchQuery = "";
+      render();
+      searchInput.focus();
+    });
+
+    window.startEditRecord = function (id) {
+      const target = records.find((r) => r.id === id);
+      if (!target) return;
+
+      editingId = target.id;
+      dateInput.value = target.date || new Date().toISOString().slice(0, 10);
+      typeInput.value = target.type === "আয়" ? "আয়" : "খরচ";
+
+      const catName = String(target.category || "অন্যান্য").trim() || "অন্যান্য";
+      if (!categories.includes(catName)) {
+        categories.push(catName);
+        saveCategories();
+      }
+      renderCategories(catName);
+
+      amountInput.value = target.amount;
+      descInput.value = target.desc || "";
+
+      formHeading.textContent = "হিসাব সম্পাদনা করুন";
+      submitBtn.textContent = "হিসাব আপডেট করুন";
+      submitBtn.classList.add("editing");
+      cancelEditBtn.style.display = "inline-block";
+
+      form.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+
+    cancelEditBtn.addEventListener("click", () => {
+      resetFormMode();
+    });
+
+    window.deleteRecord = function (id) {
+      if (editingId === id) {
+        resetFormMode();
+      }
+      records = records.filter((r) => r.id !== id);
+      saveRecords();
+      render();
+    };
+
+    addCatBtn.addEventListener("click", () => {
+      const newCat = prompt("নতুন খাতের নাম লিখুন:");
+      if (!newCat) return;
+      const cleaned = newCat.trim();
+      if (!cleaned) return;
+
+      if (!categories.includes(cleaned)) {
+        categories.push(cleaned);
+        saveCategories();
+      }
+      renderCategories(cleaned);
+    });
+
+    monthFilter.addEventListener("change", () => {
+      currentMonth = monthFilter.value;
+      render();
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const amount = parseFloat(amountInput.value);
+      if (isNaN(amount) || amount <= 0) return;
+
+      const updatedPayload = {
+        date: dateInput.value,
+        type: typeInput.value,
+        category: categoryInput.value,
+        amount: amount,
+        desc: descInput.value.trim()
+      };
+
+      if (editingId) {
+        records = records.map((r) =>
+          r.id === editingId ? { ...r, ...updatedPayload } : r
+        );
+        saveRecords();
+        resetFormMode();
+        render();
+        return;
+      }
+
+      records.push({
+        id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 6),
+        ...updatedPayload
+      });
+
+      saveRecords();
+      amountInput.value = "";
+      descInput.value = "";
+      render();
+    });
+
+    debtForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const party = debtPartyInput.value.trim();
+      const amount = parseFloat(debtAmountInput.value);
+      if (!party || isNaN(amount) || amount <= 0) return;
+
+      debts.push({
+        id: "debt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+        date: debtDateInput.value || new Date().toISOString().slice(0, 10),
+        party,
+        initialAmount: amount,
+        remaining: amount,
+        note: debtNoteInput.value.trim(),
+        payments: []
+      });
+
+      saveDebts();
+      debtPartyInput.value = "";
+      debtAmountInput.value = "";
+      debtNoteInput.value = "";
+      render();
+    });
+
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const rowsToExport = getMonthFilteredRecords();
+      const headers = ["Date", "Type", "Category", "Description", "Amount"];
+      const rows = rowsToExport.map((r) =>
+        [r.date, r.type, r.category, r.desc || "", r.amount]
+          .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+          .join(",")
+      );
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = currentMonth === "সব" ? "daily_accounts_all.csv" : `daily_accounts_${currentMonth}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    backupJsonBtn.addEventListener("click", () => {
+      const payload = {
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        categories: categories,
+        records: records,
+        debts: debts
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {
+        type: "application/json;charset=utf-8;"
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const todayStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `daily_accounts_backup_${todayStr}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    restoreJsonBtn.addEventListener("click", () => {
+      restoreFileInput.value = "";
+      restoreFileInput.click();
+    });
+
+    restoreFileInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ""));
+          const incomingRecords = Array.isArray(parsed)
+            ? parsed
+            : Array.isArray(parsed.records)
+              ? parsed.records
+              : null;
+
+          if (!incomingRecords) {
+            alert("সঠিক ব্যাকআপ JSON ফাইল নয়।");
+            return;
+          }
+
+          if (Array.isArray(parsed.categories)) {
+            parsed.categories.forEach((c) => {
+              const cleaned = String(c || "").trim();
+              if (cleaned && !categories.includes(cleaned)) {
+                categories.push(cleaned);
+              }
+            });
+            saveCategories();
+            renderCategories(categoryInput.value);
+          }
+
+          const existingIds = new Set(records.map((r) => r.id));
+          let addedCount = 0;
+
+          incomingRecords.forEach((r) => {
+            const amt = Number(r.amount);
+            if (!r || !r.date || !r.type || isNaN(amt) || amt <= 0) return;
+
+            const safeId = r.id
+              ? String(r.id)
+              : String(Date.now()) + "_" + Math.random().toString(36).slice(2, 6);
+
+            if (!existingIds.has(safeId)) {
+              const catName = String(r.category || "অন্যান্য").trim() || "অন্যান্য";
+              if (!categories.includes(catName)) {
+                categories.push(catName);
+              }
+              records.push({
+                id: safeId,
+                date: String(r.date).slice(0, 10),
+                type: r.type === "আয়" ? "আয়" : "খরচ",
+                category: catName,
+                amount: amt,
+                desc: String(r.desc || "").trim()
+              });
+              existingIds.add(safeId);
+              addedCount++;
+            }
+          });
+
+          if (Array.isArray(parsed.debts)) {
+            const existingDebtIds = new Set(debts.map((d) => d.id));
+            parsed.debts.forEach((d) => {
+              if (!d || !d.party) return;
+              const dId = d.id ? String(d.id) : "debt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
+              if (!existingDebtIds.has(dId)) {
+                debts.push({
+                  id: dId,
+                  date: String(d.date || new Date().toISOString().slice(0, 10)).slice(0, 10),
+                  party: String(d.party).trim(),
+                  initialAmount: Number(d.initialAmount || d.remaining || 0),
+                  remaining: Number(d.remaining || 0),
+                  note: String(d.note || "").trim(),
+                  payments: Array.isArray(d.payments) ? d.payments : []
+                });
+                existingDebtIds.add(dId);
+              }
+            });
+            saveDebts();
+          }
+
+          saveCategories();
+          saveRecords();
+          renderCategories(categoryInput.value);
+          render();
+          alert(`রিস্টোর সম্পন্ন হয়েছে। নতুন ${addedCount}টি হিসাব যুক্ত হয়েছে।`);
+        } catch (err) {
+          alert("JSON ফাইলটি পড়া যায়নি। ফাইলটি সঠিক কি না যাচাই করুন।");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    renderCategories();
+    render();
+  </script>
+</body>
+</html>
