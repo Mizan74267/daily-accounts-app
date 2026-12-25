@@ -450,6 +450,17 @@
       cursor: pointer;
     }
 
+    .btn-pdf {
+      padding: 8px 12px;
+      border: 1px solid #0f172a;
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
     .backup-bar {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -705,6 +716,7 @@
       <button class="filter-btn" data-filter="আয়">আয়</button>
       <button class="filter-btn" data-filter="খরচ">খরচ</button>
       <button class="btn-export" id="exportBtn" type="button">CSV নামান</button>
+      <button class="btn-pdf" id="pdfBtn" type="button">PDF / প্রিন্ট</button>
     </div>
 
     <div class="tx-list" id="txList"></div>
@@ -769,6 +781,7 @@
     const backupJsonBtn = document.getElementById("backupJsonBtn");
     const restoreJsonBtn = document.getElementById("restoreJsonBtn");
     const restoreFileInput = document.getElementById("restoreFileInput");
+    const pdfBtn = document.getElementById("pdfBtn");
 
     const todayISO = new Date().toISOString().slice(0, 10);
     dateInput.value = todayISO;
@@ -1047,7 +1060,7 @@
       if (!debt) return;
       const partyKey = normalizePartyName(debt.party).toLowerCase();
       const partyInfo = getPartyTotalsMap().get(partyKey);
-      const payments = Array.isArray(debt.payments) ? d.payments : [];
+      const payments = Array.isArray(debt.payments) ? debt.payments : [];
       const lines = [
         `নাম: ${debt.party}`,
         partyInfo ? `মোট বাকি (সব এন্ট্রি মিলিয়ে): ${formatMoney(partyInfo.remainingTotal)}` : "",
@@ -1334,6 +1347,115 @@
       a.download = currentMonth === "সব" ? "daily_accounts_all.csv" : `daily_accounts_${currentMonth}.csv`;
       a.click();
       URL.revokeObjectURL(url);
+    });
+
+    pdfBtn.addEventListener("click", () => {
+      const monthRecords = getMonthFilteredRecords().filter((r) => {
+        const typeMatch = currentFilter === "সব" ? true : r.type === currentFilter;
+        return typeMatch && matchesSearch(r);
+      });
+
+      let income = 0;
+      let expense = 0;
+      monthRecords.forEach((r) => {
+        if (r.type === "আয়") income += Number(r.amount);
+        else if (r.type === "খরচ") expense += Number(r.amount);
+      });
+
+      const partyTotals = Array.from(getPartyTotalsMap().values()).filter((p) => p.remainingTotal > 0);
+      const totalDebtRem = partyTotals.reduce((s, p) => s + p.remainingTotal, 0);
+
+      const printWin = window.open("", "_blank");
+      if (!printWin) {
+        alert("পপ-আপ ব্লক করা আছে। অনুগ্রহ করে প্রিন্ট/PDF পপ-আপ অনুমতি দিন।");
+        return;
+      }
+
+      const txRows = monthRecords
+        .slice()
+        .reverse()
+        .map(
+          (r) => `
+            <tr>
+              <td>${escapeHtml(r.date || "")}</td>
+              <td>${escapeHtml(r.type || "")}</td>
+              <td>${escapeHtml(r.category || "")}</td>
+              <td>${escapeHtml(r.desc || "-")}</td>
+              <td style="text-align:right;font-weight:700;">${r.type === "আয়" ? "+" : "-"}${formatMoney(r.amount)}</td>
+            </tr>
+          `
+        )
+        .join("");
+
+      const debtRows = partyTotals
+        .map(
+          (p) => `
+            <tr>
+              <td>${escapeHtml(p.party)}</td>
+              <td style="text-align:center;">${p.entries}</td>
+              <td style="text-align:right;font-weight:700;">${formatMoney(p.remainingTotal)}</td>
+            </tr>
+          `
+        )
+        .join("");
+
+      const reportHtml = `
+        <!DOCTYPE html>
+        <html lang="bn">
+        <head>
+          <meta charset="UTF-8" />
+          <title>দৈনন্দিন হিসাব রিপোর্ট</title>
+          <style>
+            body { font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Bengali", sans-serif; margin: 20px; color: #111827; }
+            h1 { margin: 0 0 6px; font-size: 1.35rem; }
+            .meta { color: #4b5563; font-size: 0.9rem; margin-bottom: 14px; }
+            .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+            .card { border: 1px solid #d1d5db; border-radius: 8px; padding: 10px; text-align: center; }
+            .card .lbl { font-size: 0.78rem; color: #6b7280; }
+            .card .val { font-size: 1rem; font-weight: 700; margin-top: 4px; }
+            h2 { font-size: 1.05rem; margin: 16px 0 8px; }
+            table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+            th, td { border: 1px solid #d1d5db; padding: 7px 8px; }
+            th { background: #f3f4f6; text-align: left; }
+            @media print { .no-print { display: none; } }
+          </style>
+        </head>
+        <body>
+          <div class="no-print" style="margin-bottom:12px;">
+            <button onclick="window.print()" style="padding:8px 14px;font-weight:700;cursor:pointer;">PDF হিসেবে সেভ / প্রিন্ট করুন</button>
+          </div>
+          <h1>দৈনন্দিন হিসাব রিপোর্ট</h1>
+          <div class="meta">মাস: ${escapeHtml(currentMonth)} • ফিল্টার: ${escapeHtml(currentFilter)} • তৈরির তারিখ: ${new Date().toISOString().slice(0, 10)}</div>
+          <div class="grid">
+            <div class="card"><div class="lbl">মোট আয়</div><div class="val">${formatMoney(income)}</div></div>
+            <div class="card"><div class="lbl">মোট খরচ</div><div class="val">${formatMoney(expense)}</div></div>
+            <div class="card"><div class="lbl">ব্যালেন্স</div><div class="val">${formatMoney(income - expense)}</div></div>
+            <div class="card"><div class="lbl">চলমান বাকি</div><div class="val">${formatMoney(totalDebtRem)}</div></div>
+          </div>
+          <h2>লেনদেনের তালিকা</h2>
+          <table>
+            <thead>
+              <tr><th>তারিখ</th><th>ধরন</th><th>খাত</th><th>বিবরণ</th><th style="text-align:right;">টাকা</th></tr>
+            </thead>
+            <tbody>${txRows || '<tr><td colspan="5" style="text-align:center;">কোনো হিসাব নেই</td></tr>'}</tbody>
+          </table>
+          <h2>বাকি সারসংক্ষেপ (দোকান/ব্যক্তি অনুযায়ী)</h2>
+          <table>
+            <thead>
+              <tr><th>নাম</th><th style="text-align:center;">এন্ট্রি</th><th style="text-align:right;">মোট বাকি</th></tr>
+            </thead>
+            <tbody>${debtRows || '<tr><td colspan="3" style="text-align:center;">কোনো বাকি নেই</td></tr>'}</tbody>
+          </table>
+        </body>
+        </html>
+      `;
+
+      printWin.document.open();
+      printWin.document.write(reportHtml);
+      printWin.document.close();
+      setTimeout(() => {
+        try { printWin.print(); } catch (err) {}
+      }, 250);
     });
 
     backupJsonBtn.addEventListener("click", () => {
