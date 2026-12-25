@@ -204,16 +204,60 @@
       background: #1d4ed8;
     }
 
+    .debt-submit-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
     .btn-debt {
       flex: 1;
-      padding: 12px;
-      font-size: 0.98rem;
+      padding: 12px 10px;
+      font-size: 0.94rem;
       font-weight: 600;
       color: #fff;
       background: var(--debt);
       border: none;
       border-radius: 10px;
       cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .debt-summary-select {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #78350f;
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      border-radius: 10px;
+    }
+
+    .party-summary-card {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      display: none;
+    }
+
+    .party-summary-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: #78350f;
+    }
+
+    .party-summary-sub {
+      margin-top: 4px;
+      font-size: 0.78rem;
+      color: #92400e;
     }
 
     .btn-cancel {
@@ -613,7 +657,20 @@
           </div>
         </div>
 
-        <button type="submit" class="btn-debt">+ ঋণ/বাকি খাতায় তুলুন</button>
+        <div class="debt-submit-row">
+          <button type="submit" class="btn-debt">+ ঋণ/বাকি খাতায় তুলুন</button>
+          <select id="debtPartySummarySelect" class="debt-summary-select" aria-label="বাকি হিসাব দেখুন">
+            <option value="">বাকি হিসাব দেখুন (সব)</option>
+          </select>
+        </div>
+
+        <div class="party-summary-card" id="partySummaryCard">
+          <div class="party-summary-top">
+            <span id="partySummaryName"></span>
+            <span id="partySummaryDue" class="debt-val"></span>
+          </div>
+          <div class="party-summary-sub" id="partySummaryMeta"></div>
+        </div>
       </form>
     </div>
 
@@ -680,6 +737,7 @@
     let currentMonth = "সব";
     let searchQuery = "";
     let editingId = null;
+    let selectedPartySummary = "";
 
     const monthFilter = document.getElementById("monthFilter");
     const dateInput = document.getElementById("date");
@@ -698,6 +756,11 @@
     const debtPartyList = document.getElementById("debtPartyList");
     const debtAmountInput = document.getElementById("debtAmount");
     const debtNoteInput = document.getElementById("debtNote");
+    const debtPartySummarySelect = document.getElementById("debtPartySummarySelect");
+    const partySummaryCard = document.getElementById("partySummaryCard");
+    const partySummaryName = document.getElementById("partySummaryName");
+    const partySummaryDue = document.getElementById("partySummaryDue");
+    const partySummaryMeta = document.getElementById("partySummaryMeta");
     const debtList = document.getElementById("debtList");
     const catSummaryList = document.getElementById("catSummaryList");
     const searchInput = document.getElementById("searchInput");
@@ -710,6 +773,10 @@
     const todayISO = new Date().toISOString().slice(0, 10);
     dateInput.value = todayISO;
     debtDateInput.value = todayISO;
+
+    function normalizePartyName(name) {
+      return String(name || "").trim().replace(/\s+/g, " ");
+    }
 
     function saveRecords() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
@@ -801,13 +868,76 @@
       return haystack.includes(q);
     }
 
-    function renderPartyDatalist() {
-      const parties = Array.from(new Set(debts.map((d) => d.party).filter(Boolean)));
-      debtPartyList.innerHTML = parties.map((p) => `<option value="${escapeHtml(p)}"></option>`).join("");
+    function getPartyTotalsMap() {
+      const map = new Map();
+      debts.forEach((d) => {
+        const party = normalizePartyName(d.party);
+        if (!party) return;
+        const key = party.toLowerCase();
+        if (!map.has(key)) {
+          map.set(key, {
+            party,
+            initialTotal: 0,
+            remainingTotal: 0,
+            paidTotal: 0,
+            entries: 0
+          });
+        }
+        const entry = map.get(key);
+        const initAmt = Number(d.initialAmount || 0);
+        const remAmt = Math.max(0, Number(d.remaining || 0));
+        const paymentsSum = Array.isArray(d.payments)
+          ? d.payments.reduce((s, p) => s + Number(p.amount || 0), 0)
+          : Math.max(0, initAmt - remAmt);
+
+        entry.initialTotal += initAmt;
+        entry.remainingTotal += remAmt;
+        entry.paidTotal += paymentsSum;
+        entry.entries += 1;
+      });
+      return map;
+    }
+
+    function renderPartyDatalistAndDropdown() {
+      const map = getPartyTotalsMap();
+      const list = Array.from(map.values()).sort((a, b) => {
+        if (b.remainingTotal !== a.remainingTotal) {
+          return b.remainingTotal - a.remainingTotal;
+        }
+        return a.party.localeCompare(b.party, "bn");
+      });
+
+      debtPartyList.innerHTML = list
+        .map((p) => `<option value="${escapeHtml(p.party)}"></option>`)
+        .join("");
+
+      const totalAllRemaining = list.reduce((s, p) => s + p.remainingTotal, 0);
+
+      debtPartySummarySelect.innerHTML =
+        `<option value="">বাকি দেখুন (সব: ${formatMoney(totalAllRemaining)})</option>` +
+        list
+          .map(
+            (p) =>
+              `<option value="${escapeHtml(p.party.toLowerCase())}">${escapeHtml(p.party)} — ${formatMoney(p.remainingTotal)}</option>`
+          )
+          .join("");
+
+      if (selectedPartySummary && map.has(selectedPartySummary)) {
+        debtPartySummarySelect.value = selectedPartySummary;
+        const info = map.get(selectedPartySummary);
+        partySummaryCard.style.display = "block";
+        partySummaryName.textContent = info.party;
+        partySummaryDue.textContent = `মোট বাকি: ${formatMoney(info.remainingTotal)}`;
+        partySummaryMeta.textContent = `মোট নেওয়া: ${formatMoney(info.initialTotal)} • পরিশোধিত: ${formatMoney(info.paidTotal)} • এন্ট্রি: ${info.entries}টি`;
+      } else {
+        selectedPartySummary = "";
+        debtPartySummarySelect.value = "";
+        partySummaryCard.style.display = "none";
+      }
     }
 
     function renderDebts() {
-      renderPartyDatalist();
+      renderPartyDatalistAndDropdown();
 
       const totalRemaining = debts.reduce((sum, d) => sum + Math.max(0, Number(d.remaining || 0)), 0);
       document.getElementById("totalDebt").textContent = formatMoney(totalRemaining);
@@ -857,13 +987,18 @@
         .join("");
     }
 
+    debtPartySummarySelect.addEventListener("change", () => {
+      selectedPartySummary = debtPartySummarySelect.value;
+      renderPartyDatalistAndDropdown();
+    });
+
     window.payDebt = function (id) {
       const debt = debts.find((d) => d.id === id);
       if (!debt) return;
       const rem = Number(debt.remaining || 0);
       if (rem <= 0) return;
 
-      const input = prompt(`${debt.party}-এর বাকি আছে ${formatMoney(rem)}।\nকত টাকা পরিশোধ করছেন?`, String(rem));
+      const input = prompt(`${debt.party}-এর এই এন্ট্রিতে বাকি আছে ${formatMoney(rem)}।\nকত টাকা পরিশোধ করছেন?`, String(rem));
       if (input === null) return;
 
       const payAmt = parseFloat(input);
@@ -901,6 +1036,7 @@
         saveRecords();
       }
 
+      selectedPartySummary = normalizePartyName(debt.party).toLowerCase();
       saveDebts();
       render();
       alert(`${debt.party}-এর ${formatMoney(actualPay)} পরিশোধ হয়েছে। অবশিষ্ট বাকি: ${formatMoney(debt.remaining)}`);
@@ -909,14 +1045,17 @@
     window.showDebtHistory = function (id) {
       const debt = debts.find((d) => d.id === id);
       if (!debt) return;
-      const payments = Array.isArray(debt.payments) ? debt.payments : [];
+      const partyKey = normalizePartyName(debt.party).toLowerCase();
+      const partyInfo = getPartyTotalsMap().get(partyKey);
+      const payments = Array.isArray(debt.payments) ? d.payments : [];
       const lines = [
         `নাম: ${debt.party}`,
-        `মূল ঋণ: ${formatMoney(debt.initialAmount)} (${debt.date})`,
-        `অবশিষ্ট বাকি: ${formatMoney(debt.remaining)}`,
+        partyInfo ? `মোট বাকি (সব এন্ট্রি মিলিয়ে): ${formatMoney(partyInfo.remainingTotal)}` : "",
+        `এই এন্ট্রির মূল ঋণ: ${formatMoney(debt.initialAmount)} (${debt.date})`,
+        `এই এন্ট্রির অবশিষ্ট বাকি: ${formatMoney(debt.remaining)}`,
         "",
         payments.length ? "পরিশোধের ইতিহাস:" : "এখনও কোনো পরিশোধ হয়নি।"
-      ];
+      ].filter((l) => l !== "");
       payments.forEach((p, idx) => {
         lines.push(`${idx + 1}. ${p.date} — ${formatMoney(p.amount)}`);
       });
@@ -1148,7 +1287,7 @@
 
     debtForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const party = debtPartyInput.value.trim();
+      const party = normalizePartyName(debtPartyInput.value);
       const amount = parseFloat(debtAmountInput.value);
       if (!party || isNaN(amount) || amount <= 0) return;
 
@@ -1162,6 +1301,7 @@
         payments: []
       });
 
+      selectedPartySummary = party.toLowerCase();
       saveDebts();
       debtPartyInput.value = "";
       debtAmountInput.value = "";
@@ -1289,7 +1429,7 @@
                 debts.push({
                   id: dId,
                   date: String(d.date || new Date().toISOString().slice(0, 10)).slice(0, 10),
-                  party: String(d.party).trim(),
+                  party: normalizePartyName(d.party),
                   initialAmount: Number(d.initialAmount || d.remaining || 0),
                   remaining: Number(d.remaining || 0),
                   note: String(d.note || "").trim(),
