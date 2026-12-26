@@ -1,4 +1,5 @@
-const CACHE_NAME = "daily-accounts-pwa-v3";
+
+const CACHE_NAME = "daily-accounts-pwa-v4";
 const APP_ASSETS = [
   "./",
   "./index.html",
@@ -37,6 +38,28 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Network-first for HTML pages so GitHub updates load immediately
+  const isHtmlRequest =
+    event.request.mode === "navigate" ||
+    reqUrl.pathname.endsWith("/") ||
+    reqUrl.pathname.endsWith("/index.html");
+
+  if (isHtmlRequest) {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+          }
+          return response;
+        })
+        .catch(() => caches.match("./index.html"))
+    );
+    return;
+  }
+
+  // Cache-first for other assets (manifest, CDN PDF scripts)
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
