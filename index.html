@@ -2,9 +2,14 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>দৈনন্দিন হিসাব</title>
   <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="দৈনন্দিন হিসাব" />
+  <link rel="manifest" href="./manifest.json" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
@@ -30,7 +35,7 @@
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 48px;
+      padding-bottom: 56px;
     }
 
     header {
@@ -397,6 +402,99 @@
       line-height: 1.45;
     }
 
+    .backup-status {
+      font-size: 0.78rem;
+      color: #334155;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    .backup-primary-btn {
+      width: 100%;
+      padding: 12px 14px;
+      border: none;
+      background: var(--drive);
+      color: #ffffff;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+
+    .backup-primary-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .backup-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-drive,
+    .btn-backup,
+    .btn-restore,
+    .btn-drive-settings,
+    .btn-csv-backup,
+    .btn-pdf-backup {
+      padding: 10px 10px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn-drive {
+      border: 1px solid var(--drive);
+      background: #ccfbf1;
+      color: #115e59;
+    }
+
+    .btn-backup {
+      border: 1px solid #0f172a;
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    .btn-csv-backup {
+      border: 1px solid #1d4ed8;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .btn-pdf-backup {
+      border: 1px solid #0f172a;
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    .btn-restore {
+      border: 1px solid #047857;
+      background: #ecfdf5;
+      color: #047857;
+    }
+
+    .btn-drive-settings {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    .btn-pdf:disabled,
+    .btn-drive:disabled,
+    .btn-csv-backup:disabled,
+    .btn-pdf-backup:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
     .search-box {
       position: relative;
       margin-bottom: 10px;
@@ -455,80 +553,23 @@
     }
 
     .btn-export {
-      padding: 8px 12px;
+      padding: 8px 10px;
       border: 1px solid #1d4ed8;
       background: #eff6ff;
       color: #1d4ed8;
       border-radius: 8px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
     }
 
     .btn-pdf {
-      padding: 8px 12px;
+      padding: 8px 10px;
       border: 1px solid #0f172a;
       background: #0f172a;
       color: #ffffff;
       border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-pdf:disabled,
-    .btn-drive:disabled {
-      opacity: 0.65;
-      cursor: wait;
-    }
-
-    .backup-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .btn-drive {
-      padding: 10px 12px;
-      border: 1px solid var(--drive);
-      background: var(--drive);
-      color: #ffffff;
-      border-radius: 10px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-backup {
-      padding: 10px 12px;
-      border: 1px solid #0f172a;
-      background: #ffffff;
-      color: #0f172a;
-      border-radius: 10px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-restore {
-      padding: 10px 12px;
-      border: 1px solid #047857;
-      background: #ecfdf5;
-      color: #047857;
-      border-radius: 10px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-drive-settings {
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: #0f172a;
-      border-radius: 10px;
-      font-size: 0.86rem;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -696,7 +737,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       font-size: 0.84rem;
       color: var(--text);
     }
@@ -780,7 +821,7 @@
 </head>
 <body>
   <header>
-    <h1>দৈনন্দিন হিসাব (মোবাইল)</h1>
+    <h1>দৈনন্দিন হিসাব</h1>
     <span class="header-status" id="driveStatusBadge">ড্রাইভ: শেয়ার মোড</span>
   </header>
 
@@ -907,12 +948,25 @@
       <div class="cat-summary-list" id="catSummaryList"></div>
     </div>
 
-    <div class="backup-bar">
-      <button type="button" class="btn-drive" id="driveBackupBtn">ড্রাইভে ব্যাকআপ</button>
-      <button type="button" class="btn-restore" id="restoreJsonBtn">রিস্টোর JSON</button>
-      <button type="button" class="btn-backup" id="backupJsonBtn">ফোনে ব্যাকআপ JSON</button>
-      <button type="button" class="btn-drive-settings" id="driveSettingsBtn">⚙️ ড্রাইভ সেটিংস</button>
-      <input type="file" id="restoreFileInput" accept="application/json,.json" style="display: none;" />
+    <!-- Complete Backup Hub (Drive + Phone Storage + JSON + CSV + PDF) -->
+    <div class="box">
+      <h2>সম্পূর্ণ ব্যাকআপ (ড্রাইভ + ফোন স্টোরেজ)</h2>
+      <div class="backup-status" id="backupStatusText">
+        মোট ডেটা: ০টি লেনদেন, ০টি ঋণ/বাকি, ০টি খাত<br />
+        সর্বশেষ ব্যাকআপ: এখনও করা হয়নি
+      </div>
+      <button type="button" class="backup-primary-btn" id="fullBackupBtn">
+        ☁️ সম্পূর্ণ ব্যাকআপ (ড্রাইভ + ফোন: JSON, CSV, PDF)
+      </button>
+      <div class="backup-bar">
+        <button type="button" class="btn-drive" id="driveBackupBtn">ড্রাইভ + ফোন (JSON)</button>
+        <button type="button" class="btn-csv-backup" id="fullCsvBackupBtn">সম্পূর্ণ CSV ব্যাকআপ</button>
+        <button type="button" class="btn-pdf-backup" id="fullPdfBackupBtn">সম্পূর্ণ PDF ব্যাকআপ</button>
+        <button type="button" class="btn-restore" id="restoreJsonBtn">রিস্টোর (JSON / CSV)</button>
+        <button type="button" class="btn-backup" id="backupJsonBtn">শুধু ফোনে JSON</button>
+        <button type="button" class="btn-drive-settings" id="driveSettingsBtn">⚙️ ড্রাইভ সেটিংস</button>
+      </div>
+      <input type="file" id="restoreFileInput" accept="application/json,.json,text/csv,.csv" style="display: none;" />
     </div>
 
     <div class="search-box">
@@ -929,14 +983,14 @@
       <button class="filter-btn active" data-filter="সব">সব</button>
       <button class="filter-btn" data-filter="আয়">আয়</button>
       <button class="filter-btn" data-filter="খরচ">খরচ</button>
-      <button class="btn-export" id="exportBtn" type="button">CSV নামান</button>
-      <button class="btn-pdf" id="pdfBtn" type="button">PDF সেভ</button>
+      <button class="btn-export" id="exportBtn" type="button">মাসিক CSV</button>
+      <button class="btn-pdf" id="pdfBtn" type="button">মাসিক PDF</button>
     </div>
 
     <div class="tx-list" id="txList"></div>
   </div>
 
-  <!-- General In-App Dialog Modal (replaces alert/confirm/prompt) -->
+  <!-- General In-App Dialog Modal -->
   <div class="modal-backdrop" id="appModal">
     <div class="modal-card">
       <h3 id="appModalTitle">বার্তা</h3>
@@ -953,16 +1007,20 @@
     <div class="modal-card">
       <h3>Google Drive ব্যাকআপ সেটিংস</h3>
       <div class="modal-hint">
-        <strong>মোবাইল শেয়ার মোড (সহজ):</strong> কোনো সেটআপ ছাড়াই “ড্রাইভে ব্যাকআপ” চাপলে ফোনের Share মেনু খুলবে, সেখান থেকে <strong>Drive / Save to Drive</strong> বেছে নিন।<br /><br />
-        <strong>সরাসরি অটো-আপলোড (API মোড):</strong> একবার নিচে আপনার Google OAuth Client ID বসিয়ে কানেক্ট করলে এক ট্যাপেই সরাসরি আপনার Google Drive-এর <code>DailyAccountsBackup</code> ফোল্ডারে ব্যাকআপ সেভ ও রিস্টোর হবে।
+        <strong>মোবাইল শেয়ার মোড (সহজ):</strong> কোনো সেটআপ ছাড়াই ব্যাকআপ বাটন চাপলে ফোনের স্টোরেজে ফাইল সেভ হবে এবং একই সাথে Share মেনু খুলবে—সেখান থেকে <strong>Drive / Save to Drive</strong> বেছে নিন।<br /><br />
+        <strong>সরাসরি অটো-আপলোড (API মোড):</strong> নিচে আপনার Google OAuth Client ID বসিয়ে কানেক্ট করলে এক ট্যাপেই সরাসরি আপনার Google Drive-এর <code>DailyAccountsBackup</code> ফোল্ডারে JSON, CSV ও PDF ব্যাকআপ আপলোড হবে এবং ফোনেও সেভ হবে।
       </div>
       <div class="field">
         <label for="driveClientIdInput">Google OAuth Client ID (ঐচ্ছিক)</label>
         <input type="text" id="driveClientIdInput" placeholder="123456-abc.apps.googleusercontent.com" />
       </div>
       <label class="checkbox-row">
-        <input type="checkbox" id="driveAlsoDownloadInput" />
-        ড্রাইভে ব্যাকআপের সাথে ফোনের স্টোরেজেও কপি সেভ করুন
+        <input type="checkbox" id="driveAlsoDownloadInput" checked />
+        ড্রাইভে ব্যাকআপের সাথে ফোনের স্টোরেজেও কপি সেভ করুন (সুপারিশকৃত)
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" id="driveIncludeCsvPdfInput" checked />
+        সম্পূর্ণ ব্যাকআপে JSON-এর সাথে CSV ও PDF-ও রাখুন
       </label>
       <div id="driveAuthStateText" style="font-size: 0.82rem; color: #334155; margin-bottom: 8px;"></div>
       <div class="modal-actions">
@@ -985,6 +1043,7 @@
     const CAT_STORAGE_KEY = "daily_accounts_categories_v1";
     const DEBT_STORAGE_KEY = "daily_accounts_debts_v1";
     const DRIVE_CONFIG_KEY = "daily_accounts_drive_config_v1";
+    const BACKUP_META_KEY = "daily_accounts_backup_meta_v1";
     const DRIVE_FOLDER_NAME = "DailyAccountsBackup";
     const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
 
@@ -1027,10 +1086,22 @@
 
     let driveConfig = safeGetStorage(DRIVE_CONFIG_KEY, {
       clientId: "",
-      alsoDownload: false
+      alsoDownload: true,
+      includeCsvPdf: true
     });
     if (!driveConfig || typeof driveConfig !== "object") {
-      driveConfig = { clientId: "", alsoDownload: false };
+      driveConfig = { clientId: "", alsoDownload: true, includeCsvPdf: true };
+    }
+    if (typeof driveConfig.alsoDownload !== "boolean") driveConfig.alsoDownload = true;
+    if (typeof driveConfig.includeCsvPdf !== "boolean") driveConfig.includeCsvPdf = true;
+
+    let backupMeta = safeGetStorage(BACKUP_META_KEY, {
+      lastPhoneBackupAt: "",
+      lastDriveBackupAt: "",
+      lastFormats: ""
+    });
+    if (!backupMeta || typeof backupMeta !== "object") {
+      backupMeta = { lastPhoneBackupAt: "", lastDriveBackupAt: "", lastFormats: "" };
     }
 
     let driveAccessToken = "";
@@ -1071,7 +1142,11 @@
     const searchInput = document.getElementById("searchInput");
     const clearSearchBtn = document.getElementById("clearSearchBtn");
     const txList = document.getElementById("txList");
+    const backupStatusText = document.getElementById("backupStatusText");
+    const fullBackupBtn = document.getElementById("fullBackupBtn");
     const driveBackupBtn = document.getElementById("driveBackupBtn");
+    const fullCsvBackupBtn = document.getElementById("fullCsvBackupBtn");
+    const fullPdfBackupBtn = document.getElementById("fullPdfBackupBtn");
     const backupJsonBtn = document.getElementById("backupJsonBtn");
     const restoreJsonBtn = document.getElementById("restoreJsonBtn");
     const restoreFileInput = document.getElementById("restoreFileInput");
@@ -1091,6 +1166,7 @@
     const driveModal = document.getElementById("driveModal");
     const driveClientIdInput = document.getElementById("driveClientIdInput");
     const driveAlsoDownloadInput = document.getElementById("driveAlsoDownloadInput");
+    const driveIncludeCsvPdfInput = document.getElementById("driveIncludeCsvPdfInput");
     const driveAuthStateText = document.getElementById("driveAuthStateText");
     const saveDriveSettingsBtn = document.getElementById("saveDriveSettingsBtn");
     const connectDriveBtn = document.getElementById("connectDriveBtn");
@@ -1102,13 +1178,35 @@
     dateInput.value = todayISO;
     debtDateInput.value = todayISO;
 
+    function getTimestampTag() {
+      const now = new Date();
+      const d = now.toISOString().slice(0, 10);
+      const t = now.toTimeString().slice(0, 5).replace(":", "-");
+      return `${d}_${t}`;
+    }
+
+    function formatShortDateTime(iso) {
+      if (!iso) return "নেই";
+      try {
+        return new Date(iso).toLocaleString("bn-BD", {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      } catch (e) {
+        return iso;
+      }
+    }
+
     function showToast(msg, type = "info") {
       toastEl.textContent = msg;
       toastEl.className = "toast show" + (type === "error" ? " error" : type === "success" ? " success" : "");
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         toastEl.classList.remove("show");
-      }, 3400);
+      }, 3800);
     }
 
     function openAlertModal(title, message) {
@@ -1218,6 +1316,26 @@
       updateDriveStatusUI();
     }
 
+    function saveBackupMeta(updates) {
+      backupMeta = { ...backupMeta, ...updates };
+      safeSetStorage(BACKUP_META_KEY, backupMeta);
+      updateBackupStatusUI();
+    }
+
+    function updateBackupStatusUI() {
+      const paymentCount = debts.reduce(
+        (sum, d) => sum + (Array.isArray(d.payments) ? d.payments.length : 0),
+        0
+      );
+      const phoneTxt = backupMeta.lastPhoneBackupAt ? formatShortDateTime(backupMeta.lastPhoneBackupAt) : "এখনও হয়নি";
+      const driveTxt = backupMeta.lastDriveBackupAt ? formatShortDateTime(backupMeta.lastDriveBackupAt) : "এখনও হয়নি";
+      const fmtTxt = backupMeta.lastFormats ? ` (${backupMeta.lastFormats})` : "";
+      backupStatusText.innerHTML =
+        `মোট ডেটা: <strong>${records.length}</strong>টি লেনদেন • <strong>${debts.length}</strong>টি ঋণ/বাকি • <strong>${paymentCount}</strong>টি পরিশোধ • <strong>${categories.length}</strong>টি খাত<br />` +
+        `ফোন ব্যাকআপ: ${escapeHtml(phoneTxt)}<br />` +
+        `ড্রাইভ ব্যাকআপ: ${escapeHtml(driveTxt)}${escapeHtml(fmtTxt)}`;
+    }
+
     function updateDriveStatusUI() {
       const hasToken = driveAccessToken && Date.now() < driveTokenExpiresAt;
       if (hasToken) {
@@ -1225,10 +1343,10 @@
         driveAuthStateText.textContent = "অবস্থা: Google Drive সরাসরি যুক্ত আছে (অটো-আপলোড চালু)।";
       } else if (driveConfig.clientId) {
         driveStatusBadge.textContent = "ড্রাইভ: API প্রস্তুত";
-        driveAuthStateText.textContent = "অবস্থা: Client ID সেভ আছে। “ড্রাইভ কানেক্ট” বা “ড্রাইভে ব্যাকআপ” চেপে সাইন-ইন করুন।";
+        driveAuthStateText.textContent = "অবস্থা: Client ID সেভ আছে। “ড্রাইভ কানেক্ট” বা যেকোনো ব্যাকআপ বাটন চাপুন।";
       } else {
         driveStatusBadge.textContent = "ড্রাইভ: শেয়ার মোড";
-        driveAuthStateText.textContent = "অবস্থা: মোবাইল Share মোড চালু আছে (কোনো সেটআপ লাগবে না)।";
+        driveAuthStateText.textContent = "অবস্থা: মোবাইল Share মোড + ফোন স্টোরেজ ব্যাকআপ চালু আছে।";
       }
     }
 
@@ -1601,6 +1719,7 @@
 
       renderDebts();
       renderCategorySummary(monthRecords);
+      updateBackupStatusUI();
 
       clearSearchBtn.style.display = searchQuery.trim() ? "flex" : "none";
 
@@ -1653,6 +1772,40 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function escapeCsvCell(v) {
+      return `"${String(v === undefined || v === null ? "" : v).replace(/"/g, '""')}"`;
+    }
+
+    function parseCsvLine(line) {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (inQuotes) {
+          if (ch === '"' && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            current += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ",") {
+            result.push(current);
+            current = "";
+          } else {
+            current += ch;
+          }
+        }
+      }
+      result.push(current);
+      return result;
     }
 
     searchInput.addEventListener("input", () => {
@@ -1804,17 +1957,122 @@
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      setTimeout(() => URL.revokeObjectURL(url), 2500);
+    }
+
+    function downloadFilesStaggered(fileItems) {
+      return new Promise((resolve) => {
+        if (!fileItems.length) {
+          resolve();
+          return;
+        }
+        fileItems.forEach((item, index) => {
+          setTimeout(() => {
+            triggerDownloadBlob(item.blob, item.filename);
+            if (index === fileItems.length - 1) {
+              resolve();
+            }
+          }, index * 480);
+        });
+      });
     }
 
     function buildBackupPayload() {
       return {
-        version: 2,
+        app: "দৈনন্দিন হিসাব",
+        version: 3,
         exportedAt: new Date().toISOString(),
-        categories: categories,
-        records: records,
-        debts: debts
+        categories: [...categories],
+        records: records.map((r) => ({ ...r })),
+        debts: debts.map((d) => ({
+          ...d,
+          payments: Array.isArray(d.payments) ? d.payments.map((p) => ({ ...p })) : []
+        })),
+        summary: {
+          totalRecords: records.length,
+          totalDebts: debts.length,
+          totalCategories: categories.length
+        }
       };
+    }
+
+    // Complete CSV containing ALL transactions, ALL categories, ALL debts (active+settled), and ALL payments
+    function buildCompleteCsvContent() {
+      const headers = [
+        "Section",
+        "ID",
+        "ParentDebtID",
+        "Date",
+        "Type",
+        "CategoryOrParty",
+        "DescriptionOrNote",
+        "Amount",
+        "Remaining"
+      ];
+      const lines = [headers.map(escapeCsvCell).join(",")];
+
+      categories.forEach((cat) => {
+        lines.push(
+          ["CATEGORY", "", "", "", "", cat, "", "", ""].map(escapeCsvCell).join(",")
+        );
+      });
+
+      records.forEach((r) => {
+        lines.push(
+          [
+            "TRANSACTION",
+            r.id || "",
+            "",
+            r.date || "",
+            r.type || "",
+            r.category || "",
+            r.desc || "",
+            r.amount || 0,
+            ""
+          ]
+            .map(escapeCsvCell)
+            .join(",")
+        );
+      });
+
+      debts.forEach((d) => {
+        lines.push(
+          [
+            "DEBT",
+            d.id || "",
+            "",
+            d.date || "",
+            "ঋণ/বাকি",
+            d.party || "",
+            d.note || "",
+            d.initialAmount || 0,
+            Math.max(0, Number(d.remaining || 0))
+          ]
+            .map(escapeCsvCell)
+            .join(",")
+        );
+        if (Array.isArray(d.payments)) {
+          d.payments.forEach((p) => {
+            lines.push(
+              [
+                "DEBT_PAYMENT",
+                p.id || "",
+                d.id || "",
+                p.date || "",
+                "ঋণ পরিশোধ",
+                d.party || "",
+                "",
+                p.amount || 0,
+                ""
+              ]
+                .map(escapeCsvCell)
+                .join(",")
+            );
+          });
+        }
+      });
+
+      return "\uFEFF" + lines.join("\n");
     }
 
     function applyRestorePayload(parsed) {
@@ -1824,8 +2082,8 @@
           ? parsed.records
           : null;
 
-      if (!incomingRecords) {
-        return { ok: false, error: "সঠিক ব্যাকআপ JSON ফাইল নয়।" };
+      if (!incomingRecords && !Array.isArray(parsed && parsed.debts) && !Array.isArray(parsed && parsed.categories)) {
+        return { ok: false, error: "সঠিক ব্যাকআপ ফাইল নয়।" };
       }
 
       if (Array.isArray(parsed.categories)) {
@@ -1835,14 +2093,12 @@
             categories.push(cleaned);
           }
         });
-        saveCategories();
-        renderCategories(categoryInput.value);
       }
 
       const existingIds = new Set(records.map((r) => r.id));
-      let addedCount = 0;
+      let addedRecords = 0;
 
-      incomingRecords.forEach((r) => {
+      (incomingRecords || []).forEach((r) => {
         const amt = Number(r.amount);
         if (!r || !r.date || !r.type || isNaN(amt) || amt <= 0) return;
 
@@ -1864,26 +2120,62 @@
             desc: String(r.desc || "").trim()
           });
           existingIds.add(safeId);
-          addedCount++;
+          addedRecords++;
         }
       });
 
+      let addedDebts = 0;
+      let mergedPayments = 0;
       if (Array.isArray(parsed.debts)) {
-        const existingDebtIds = new Set(debts.map((d) => d.id));
+        const debtById = new Map(debts.map((d) => [d.id, d]));
         parsed.debts.forEach((d) => {
           if (!d || !d.party) return;
-          const dId = d.id ? String(d.id) : "debt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
-          if (!existingDebtIds.has(dId)) {
-            debts.push({
+          const dId = d.id
+            ? String(d.id)
+            : "debt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
+          const incomingPayments = Array.isArray(d.payments) ? d.payments : [];
+
+          if (!debtById.has(dId)) {
+            const newDebt = {
               id: dId,
               date: String(d.date || new Date().toISOString().slice(0, 10)).slice(0, 10),
               party: normalizePartyName(d.party),
               initialAmount: Number(d.initialAmount || d.remaining || 0),
               remaining: Number(d.remaining || 0),
               note: String(d.note || "").trim(),
-              payments: Array.isArray(d.payments) ? d.payments : []
+              payments: incomingPayments.map((p) => ({
+                id: String(p.id || Date.now() + "_" + Math.random().toString(36).slice(2, 5)),
+                date: String(p.date || "").slice(0, 10),
+                amount: Number(p.amount || 0)
+              }))
+            };
+            debts.push(newDebt);
+            debtById.set(dId, newDebt);
+            addedDebts++;
+          } else {
+            // Merge any missing payments into existing debt record
+            const existing = debtById.get(dId);
+            if (!Array.isArray(existing.payments)) existing.payments = [];
+            const existingPayIds = new Set(existing.payments.map((p) => String(p.id)));
+            let changed = false;
+            incomingPayments.forEach((p) => {
+              const pId = String(p.id || "");
+              const pAmt = Number(p.amount || 0);
+              if (pAmt <= 0) return;
+              if (pId && existingPayIds.has(pId)) return;
+              existing.payments.push({
+                id: pId || String(Date.now()) + "_" + Math.random().toString(36).slice(2, 5),
+                date: String(p.date || "").slice(0, 10),
+                amount: pAmt
+              });
+              if (pId) existingPayIds.add(pId);
+              changed = true;
+              mergedPayments++;
             });
-            existingDebtIds.add(dId);
+            if (changed) {
+              const paidTotal = existing.payments.reduce((s, p) => s + Number(p.amount || 0), 0);
+              existing.remaining = Math.max(0, Number((Number(existing.initialAmount || 0) - paidTotal).toFixed(2)));
+            }
           }
         });
         saveDebts();
@@ -1893,133 +2185,197 @@
       saveRecords();
       renderCategories(categoryInput.value);
       render();
-      return { ok: true, addedCount };
+      return { ok: true, addedCount: addedRecords, addedDebts, mergedPayments };
     }
 
-    document.getElementById("exportBtn").addEventListener("click", () => {
-      const rowsToExport = getMonthFilteredRecords();
-      const headers = ["Date", "Type", "Category", "Description", "Amount"];
-      const rows = rowsToExport.map((r) =>
-        [r.date, r.type, r.category, r.desc || "", r.amount]
-          .map((v) => `"${String(v).replace(/"/g, '""')}"`)
-          .join(",")
-      );
-      const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const filename = currentMonth === "সব" ? "daily_accounts_all.csv" : `daily_accounts_${currentMonth}.csv`;
-      triggerDownloadBlob(blob, filename);
-      showToast(`CSV সেভ হয়েছে: ${filename}`, "success");
-    });
+    function parseCompleteCsvToPayload(csvText) {
+      const cleanedText = String(csvText || "").replace(/^\uFEFF/, "");
+      const rawLines = cleanedText.split(/\r?\n/).filter((l) => l.trim() !== "");
+      if (rawLines.length < 2) return null;
 
-    function buildReportInnerHtml(monthRecords, income, expense, partyTotals, totalDebtRem) {
-      const txRows = monthRecords
+      const header = parseCsvLine(rawLines[0]).map((h) => h.trim().toLowerCase());
+      const isFullFormat = header.includes("section") && header.includes("parentdebtid");
+
+      const parsedCategories = [];
+      const parsedRecords = [];
+      const debtMap = new Map();
+
+      if (isFullFormat) {
+        for (let i = 1; i < rawLines.length; i++) {
+          const cols = parseCsvLine(rawLines[i]);
+          const section = (cols[0] || "").trim().toUpperCase();
+          const id = (cols[1] || "").trim();
+          const parentDebtId = (cols[2] || "").trim();
+          const date = (cols[3] || "").trim();
+          const type = (cols[4] || "").trim();
+          const catOrParty = (cols[5] || "").trim();
+          const descOrNote = (cols[6] || "").trim();
+          const amount = Number(cols[7] || 0);
+          const remaining = Number(cols[8] || 0);
+
+          if (section === "CATEGORY" && catOrParty) {
+            parsedCategories.push(catOrParty);
+          } else if (section === "TRANSACTION") {
+            parsedRecords.push({
+              id,
+              date,
+              type,
+              category: catOrParty || "অন্যান্য",
+              desc: descOrNote,
+              amount
+            });
+          } else if (section === "DEBT" && catOrParty) {
+            debtMap.set(id, {
+              id,
+              date,
+              party: catOrParty,
+              note: descOrNote,
+              initialAmount: amount,
+              remaining,
+              payments: []
+            });
+          } else if (section === "DEBT_PAYMENT" && parentDebtId) {
+            if (debtMap.has(parentDebtId)) {
+              debtMap.get(parentDebtId).payments.push({
+                id,
+                date,
+                amount
+              });
+            }
+          }
+        }
+        return {
+          categories: parsedCategories,
+          records: parsedRecords,
+          debts: Array.from(debtMap.values())
+        };
+      }
+
+      // Simple monthly CSV fallback: Date,Type,Category,Description,Amount
+      if (header.includes("date") && header.includes("amount")) {
+        for (let i = 1; i < rawLines.length; i++) {
+          const cols = parseCsvLine(rawLines[i]);
+          if (cols.length < 5) continue;
+          parsedRecords.push({
+            date: cols[0].trim(),
+            type: cols[1].trim(),
+            category: cols[2].trim() || "অন্যান্য",
+            desc: cols[3].trim(),
+            amount: Number(cols[4])
+          });
+        }
+        return { records: parsedRecords };
+      }
+
+      return null;
+    }
+
+    function buildReportInnerHtml(targetRecords, targetDebts, scopeLabel) {
+      let income = 0;
+      let expense = 0;
+      targetRecords.forEach((r) => {
+        if (r.type === "আয়") income += Number(r.amount);
+        else if (r.type === "খরচ") expense += Number(r.amount);
+      });
+
+      const totalDebtRem = targetDebts.reduce((s, d) => s + Math.max(0, Number(d.remaining || 0)), 0);
+
+      const txRows = targetRecords
         .slice()
         .reverse()
         .map(
           (r) => `
             <tr>
-              <td style="border:1px solid #d1d5db;padding:7px 8px;">${escapeHtml(r.date || "")}</td>
-              <td style="border:1px solid #d1d5db;padding:7px 8px;">${escapeHtml(r.type || "")}</td>
-              <td style="border:1px solid #d1d5db;padding:7px 8px;">${escapeHtml(r.category || "")}</td>
-              <td style="border:1px solid #d1d5db;padding:7px 8px;">${escapeHtml(r.desc || "-")}</td>
-              <td style="border:1px solid #d1d5db;padding:7px 8px;text-align:right;font-weight:700;color:${r.type === "আয়" ? "#15803d" : "#b91c1c"};">${r.type === "আয়" ? "+" : "-"}${formatMoney(r.amount)}</td>
+              <td style="border:1px solid #d1d5db;padding:6px 7px;">${escapeHtml(r.date || "")}</td>
+              <td style="border:1px solid #d1d5db;padding:6px 7px;">${escapeHtml(r.type || "")}</td>
+              <td style="border:1px solid #d1d5db;padding:6px 7px;">${escapeHtml(r.category || "")}</td>
+              <td style="border:1px solid #d1d5db;padding:6px 7px;">${escapeHtml(r.desc || "-")}</td>
+              <td style="border:1px solid #d1d5db;padding:6px 7px;text-align:right;font-weight:700;color:${r.type === "আয়" ? "#15803d" : "#b91c1c"};">${r.type === "আয়" ? "+" : "-"}${formatMoney(r.amount)}</td>
             </tr>
           `
         )
         .join("");
 
-      const debtRows = partyTotals
-        .map(
-          (p) => `
+      const debtRows = targetDebts
+        .map((d) => {
+          const rem = Math.max(0, Number(d.remaining || 0));
+          const payments = Array.isArray(d.payments) ? d.payments : [];
+          const payText = payments.length
+            ? payments.map((p) => `${escapeHtml(p.date)}: ${formatMoney(p.amount)}`).join("<br/>")
+            : "পরিশোধ নেই";
+          return `
             <tr>
-              <td style="border:1px solid #d1d5db;padding:7px 8px;">${escapeHtml(p.party)}</td>
-              <td style="border:1px solid #d1d5db;padding:7px 8px;text-align:center;">${p.entries}</td>
-              <td style="border:1px solid #d1d5db;padding:7px 8px;text-align:right;font-weight:700;color:#b45309;">${formatMoney(p.remainingTotal)}</td>
+              <td style="border:1px solid #d1d5db;padding:6px 7px;">${escapeHtml(d.date || "")}</td>
+              <td style="border:1px solid #d1d5db;padding:6px 7px;font-weight:600;">${escapeHtml(d.party || "")}${d.note ? `<div style="font-weight:400;font-size:11px;color:#4b5563;">${escapeHtml(d.note)}</div>` : ""}</td>
+              <td style="border:1px solid #d1d5db;padding:6px 7px;text-align:right;">${formatMoney(d.initialAmount)}</td>
+              <td style="border:1px solid #d1d5db;padding:6px 7px;text-align:right;font-weight:700;color:${rem > 0 ? "#b45309" : "#15803d"};">${rem > 0 ? formatMoney(rem) : "পরিশোধিত"}</td>
+              <td style="border:1px solid #d1d5db;padding:6px 7px;font-size:11px;">${payText}</td>
             </tr>
-          `
-        )
+          `;
+        })
         .join("");
 
       return `
         <div style="font-family:system-ui,-apple-system,'Segoe UI','Noto Sans Bengali',sans-serif;color:#111827;">
-          <h1 style="margin:0 0 6px;font-size:22px;">দৈনন্দিন হিসাব রিপোর্ট</h1>
-          <div style="color:#4b5563;font-size:13px;margin-bottom:14px;">
-            মাস: ${escapeHtml(currentMonth)} • ফিল্টার: ${escapeHtml(currentFilter)} • তৈরির তারিখ: ${new Date().toISOString().slice(0, 10)}
+          <h1 style="margin:0 0 6px;font-size:21px;">দৈনন্দিন হিসাব ব্যাকআপ রিপোর্ট</h1>
+          <div style="color:#4b5563;font-size:12.5px;margin-bottom:14px;">
+            পরিধি: ${escapeHtml(scopeLabel)} • তৈরির তারিখ: ${new Date().toISOString().slice(0, 10)} • খাত: ${categories.length}টি
           </div>
-          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;">
-            <div style="border:1px solid #d1d5db;border-radius:8px;padding:10px;text-align:center;">
-              <div style="font-size:12px;color:#6b7280;">মোট আয়</div>
-              <div style="font-size:16px;font-weight:700;margin-top:4px;color:#15803d;">${formatMoney(income)}</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;">
+            <div style="border:1px solid #d1d5db;border-radius:8px;padding:9px;text-align:center;">
+              <div style="font-size:11.5px;color:#6b7280;">মোট আয়</div>
+              <div style="font-size:15px;font-weight:700;margin-top:3px;color:#15803d;">${formatMoney(income)}</div>
             </div>
-            <div style="border:1px solid #d1d5db;border-radius:8px;padding:10px;text-align:center;">
-              <div style="font-size:12px;color:#6b7280;">মোট খরচ</div>
-              <div style="font-size:16px;font-weight:700;margin-top:4px;color:#b91c1c;">${formatMoney(expense)}</div>
+            <div style="border:1px solid #d1d5db;border-radius:8px;padding:9px;text-align:center;">
+              <div style="font-size:11.5px;color:#6b7280;">মোট খরচ</div>
+              <div style="font-size:15px;font-weight:700;margin-top:3px;color:#b91c1c;">${formatMoney(expense)}</div>
             </div>
-            <div style="border:1px solid #d1d5db;border-radius:8px;padding:10px;text-align:center;">
-              <div style="font-size:12px;color:#6b7280;">ব্যালেন্স</div>
-              <div style="font-size:16px;font-weight:700;margin-top:4px;color:#1d4ed8;">${formatMoney(income - expense)}</div>
+            <div style="border:1px solid #d1d5db;border-radius:8px;padding:9px;text-align:center;">
+              <div style="font-size:11.5px;color:#6b7280;">ব্যালেন্স</div>
+              <div style="font-size:15px;font-weight:700;margin-top:3px;color:#1d4ed8;">${formatMoney(income - expense)}</div>
             </div>
-            <div style="border:1px solid #d1d5db;border-radius:8px;padding:10px;text-align:center;">
-              <div style="font-size:12px;color:#6b7280;">চলমান বাকি</div>
-              <div style="font-size:16px;font-weight:700;margin-top:4px;color:#b45309;">${formatMoney(totalDebtRem)}</div>
+            <div style="border:1px solid #d1d5db;border-radius:8px;padding:9px;text-align:center;">
+              <div style="font-size:11.5px;color:#6b7280;">চলমান বাকি</div>
+              <div style="font-size:15px;font-weight:700;margin-top:3px;color:#b45309;">${formatMoney(totalDebtRem)}</div>
             </div>
           </div>
-          <h2 style="font-size:16px;margin:16px 0 8px;">লেনদেনের তালিকা</h2>
-          <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+          <div style="font-size:11.5px;color:#374151;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;padding:7px 9px;margin-bottom:14px;">
+            <strong>খাতসমূহ:</strong> ${categories.map((c) => escapeHtml(c)).join(", ")}
+          </div>
+          <h2 style="font-size:15px;margin:14px 0 7px;">লেনদেনের তালিকা (${targetRecords.length}টি)</h2>
+          <table style="width:100%;border-collapse:collapse;font-size:11.5px;">
             <thead>
               <tr style="background:#f3f4f6;">
-                <th style="border:1px solid #d1d5db;padding:7px 8px;text-align:left;">তারিখ</th>
-                <th style="border:1px solid #d1d5db;padding:7px 8px;text-align:left;">ধরন</th>
-                <th style="border:1px solid #d1d5db;padding:7px 8px;text-align:left;">খাত</th>
-                <th style="border:1px solid #d1d5db;padding:7px 8px;text-align:left;">বিবরণ</th>
-                <th style="border:1px solid #d1d5db;padding:7px 8px;text-align:right;">টাকা</th>
+                <th style="border:1px solid #d1d5db;padding:6px 7px;text-align:left;">তারিখ</th>
+                <th style="border:1px solid #d1d5db;padding:6px 7px;text-align:left;">ধরন</th>
+                <th style="border:1px solid #d1d5db;padding:6px 7px;text-align:left;">খাত</th>
+                <th style="border:1px solid #d1d5db;padding:6px 7px;text-align:left;">বিবরণ</th>
+                <th style="border:1px solid #d1d5db;padding:6px 7px;text-align:right;">টাকা</th>
               </tr>
             </thead>
-            <tbody>${txRows || '<tr><td colspan="5" style="border:1px solid #d1d5db;padding:10px;text-align:center;">কোনো হিসাব নেই</td></tr>'}</tbody>
+            <tbody>${txRows || '<tr><td colspan="5" style="border:1px solid #d1d5db;padding:9px;text-align:center;">কোনো হিসাব নেই</td></tr>'}</tbody>
           </table>
-          <h2 style="font-size:16px;margin:18px 0 8px;">বাকি সারসংক্ষেপ (দোকান/ব্যক্তি অনুযায়ী)</h2>
-          <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+          <h2 style="font-size:15px;margin:16px 0 7px;">ঋণ / বাকি ও পরিশোধের ইতিহাস (${targetDebts.length}টি)</h2>
+          <table style="width:100%;border-collapse:collapse;font-size:11.5px;">
             <thead>
               <tr style="background:#f3f4f6;">
-                <th style="border:1px solid #d1d5db;padding:7px 8px;text-align:left;">নাম</th>
-                <th style="border:1px solid #d1d5db;padding:7px 8px;text-align:center;">এন্ট্রি</th>
-                <th style="border:1px solid #d1d5db;padding:7px 8px;text-align:right;">মোট বাকি</th>
+                <th style="border:1px solid #d1d5db;padding:6px 7px;text-align:left;">তারিখ</th>
+                <th style="border:1px solid #d1d5db;padding:6px 7px;text-align:left;">নাম ও বিবরণ</th>
+                <th style="border:1px solid #d1d5db;padding:6px 7px;text-align:right;">মূল ঋণ</th>
+                <th style="border:1px solid #d1d5db;padding:6px 7px;text-align:right;">বাকি</th>
+                <th style="border:1px solid #d1d5db;padding:6px 7px;text-align:left;">পরিশোধের ইতিহাস</th>
               </tr>
             </thead>
-            <tbody>${debtRows || '<tr><td colspan="3" style="border:1px solid #d1d5db;padding:10px;text-align:center;">কোনো বাকি নেই</td></tr>'}</tbody>
+            <tbody>${debtRows || '<tr><td colspan="5" style="border:1px solid #d1d5db;padding:9px;text-align:center;">কোনো বাকি নেই</td></tr>'}</tbody>
           </table>
         </div>
       `;
     }
 
-    pdfBtn.addEventListener("click", async () => {
-      const monthRecords = getMonthFilteredRecords().filter((r) => {
-        const typeMatch = currentFilter === "সব" ? true : r.type === currentFilter;
-        return typeMatch && matchesSearch(r);
-      });
-
-      let income = 0;
-      let expense = 0;
-      monthRecords.forEach((r) => {
-        if (r.type === "আয়") income += Number(r.amount);
-        else if (r.type === "খরচ") expense += Number(r.amount);
-      });
-
-      const partyTotals = Array.from(getPartyTotalsMap().values()).filter((p) => p.remainingTotal > 0);
-      const totalDebtRem = partyTotals.reduce((s, p) => s + p.remainingTotal, 0);
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const safeMonth = currentMonth === "সব" ? "all" : currentMonth;
-      const pdfFileName = `daily_accounts_${safeMonth}_${todayStr}.pdf`;
-
-      const reportInnerHtml = buildReportInnerHtml(monthRecords, income, expense, partyTotals, totalDebtRem);
-
-      const originalLabel = pdfBtn.textContent;
-      pdfBtn.disabled = true;
-      pdfBtn.textContent = "PDF তৈরি হচ্ছে...";
-
-      try {
-        if (typeof window.html2canvas === "function" && window.jspdf && typeof window.jspdf.jsPDF === "function") {
-          pdfRenderHost.innerHTML = reportInnerHtml;
+    async function generatePdfBlobFromHtml(reportInnerHtml, baseFileName) {
+      if (typeof window.html2canvas === "function" && window.jspdf && typeof window.jspdf.jsPDF === "function") {
+        pdfRenderHost.innerHTML = reportInnerHtml;
+        try {
           const canvas = await window.html2canvas(pdfRenderHost, {
             scale: 2,
             backgroundColor: "#ffffff",
@@ -2052,38 +2408,75 @@
             heightLeft -= usableHeight;
           }
 
-          pdf.save(pdfFileName);
+          const pdfBlob = pdf.output("blob");
+          return {
+            blob: pdfBlob,
+            filename: `${baseFileName}.pdf`,
+            mimeType: "application/pdf",
+            isFallback: false
+          };
+        } finally {
           pdfRenderHost.innerHTML = "";
-          showToast(`PDF ফোনের Downloads ফোল্ডারে সেভ হয়েছে: ${pdfFileName}`, "success");
-          return;
         }
+      }
 
-        // Offline / CDN fallback: save printable HTML report directly to phone storage
-        const fallbackHtml = `<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>দৈনন্দিন হিসাব রিপোর্ট</title></head><body style="margin:20px;">${reportInnerHtml}</body></html>`;
-        const htmlBlob = new Blob([fallbackHtml], { type: "text/html;charset=utf-8;" });
-        const fallbackName = `daily_accounts_${safeMonth}_${todayStr}.html`;
-        triggerDownloadBlob(htmlBlob, fallbackName);
-        showToast("ইন্টারনেট না থাকায় রিপোর্ট HTML ফাইল হিসেবে সেভ হয়েছে।", "info");
+      // Offline fallback when CDN scripts aren't loaded
+      const fallbackHtml = `<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>দৈনন্দিন হিসাব রিপোর্ট</title></head><body style="margin:20px;">${reportInnerHtml}</body></html>`;
+      return {
+        blob: new Blob([fallbackHtml], { type: "text/html;charset=utf-8;" }),
+        filename: `${baseFileName}.html`,
+        mimeType: "text/html",
+        isFallback: true
+      };
+    }
+
+    // Monthly CSV export (current filter/month view)
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const rowsToExport = getMonthFilteredRecords();
+      const headers = ["Date", "Type", "Category", "Description", "Amount"];
+      const rows = rowsToExport.map((r) =>
+        [r.date, r.type, r.category, r.desc || "", r.amount]
+          .map(escapeCsvCell)
+          .join(",")
+      );
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const filename = currentMonth === "সব" ? "daily_accounts_all_tx.csv" : `daily_accounts_${currentMonth}.csv`;
+      triggerDownloadBlob(blob, filename);
+      showToast(`মাসিক CSV সেভ হয়েছে: ${filename}`, "success");
+    });
+
+    // Monthly PDF export (current filter/month view)
+    pdfBtn.addEventListener("click", async () => {
+      const monthRecords = getMonthFilteredRecords().filter((r) => {
+        const typeMatch = currentFilter === "সব" ? true : r.type === currentFilter;
+        return typeMatch && matchesSearch(r);
+      });
+      const safeMonth = currentMonth === "সব" ? "all" : currentMonth;
+      const baseName = `daily_accounts_${safeMonth}_${new Date().toISOString().slice(0, 10)}`;
+      const reportHtml = buildReportInnerHtml(monthRecords, debts, `মাস: ${currentMonth} • ফিল্টার: ${currentFilter}`);
+
+      const originalLabel = pdfBtn.textContent;
+      pdfBtn.disabled = true;
+      pdfBtn.textContent = "PDF হচ্ছে...";
+      try {
+        const res = await generatePdfBlobFromHtml(reportHtml, baseName);
+        triggerDownloadBlob(res.blob, res.filename);
+        showToast(
+          res.isFallback
+            ? "অফলাইন থাকায় HTML রিপোর্ট ফোনে সেভ হয়েছে।"
+            : `PDF ফোনে সেভ হয়েছে: ${res.filename}`,
+          res.isFallback ? "info" : "success"
+        );
       } catch (err) {
-        pdfRenderHost.innerHTML = "";
-        showToast("PDF তৈরি করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।", "error");
+        showToast("PDF তৈরি করতে সমস্যা হয়েছে।", "error");
       } finally {
         pdfBtn.disabled = false;
         pdfBtn.textContent = originalLabel;
       }
     });
 
-    backupJsonBtn.addEventListener("click", () => {
-      const payload = buildBackupPayload();
-      const blob = new Blob([JSON.stringify(payload, null, 2)], {
-        type: "application/json;charset=utf-8;"
-      });
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const filename = `daily_accounts_backup_${todayStr}.json`;
-      triggerDownloadBlob(blob, filename);
-      showToast(`ব্যাকআপ ফোনে সেভ হয়েছে: ${filename}`, "success");
-    });
-
+    // Google Drive OAuth & Upload helpers
     function loadGoogleIdentityScript() {
       if (window.google && window.google.accounts && window.google.accounts.oauth2) {
         return Promise.resolve();
@@ -2137,9 +2530,7 @@
         `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&spaces=drive`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      if (!searchRes.ok) {
-        throw new Error("Google Drive ফোল্ডার খোঁজা যায়নি।");
-      }
+      if (!searchRes.ok) throw new Error("Google Drive ফোল্ডার খোঁজা যায়নি।");
       const searchData = await searchRes.json();
       if (Array.isArray(searchData.files) && searchData.files.length > 0) {
         return searchData.files[0].id;
@@ -2156,20 +2547,18 @@
           mimeType: "application/vnd.google-apps.folder"
         })
       });
-      if (!createRes.ok) {
-        throw new Error("Google Drive ফোল্ডার তৈরি করা যায়নি।");
-      }
+      if (!createRes.ok) throw new Error("Google Drive ফোল্ডার তৈরি করা যায়নি।");
       const created = await createRes.json();
       return created.id;
     }
 
-    async function uploadJsonToGoogleDrive(jsonString, filename) {
+    async function uploadBlobToGoogleDrive(blob, filename, mimeType) {
       const token = await getDriveAccessToken(true);
       const folderId = await getOrCreateBackupFolderId(token);
 
       const metadata = {
         name: filename,
-        mimeType: "application/json",
+        mimeType: mimeType || blob.type || "application/octet-stream",
         parents: [folderId]
       };
       const formData = new FormData();
@@ -2177,10 +2566,7 @@
         "metadata",
         new Blob([JSON.stringify(metadata)], { type: "application/json" })
       );
-      formData.append(
-        "file",
-        new Blob([jsonString], { type: "application/json" })
-      );
+      formData.append("file", blob);
 
       const res = await fetch(
         "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name",
@@ -2190,71 +2576,223 @@
           body: formData
         }
       );
-      if (!res.ok) {
-        throw new Error("Google Drive-এ আপলোড ব্যর্থ হয়েছে।");
-      }
+      if (!res.ok) throw new Error("Google Drive-এ আপলোড ব্যর্থ হয়েছে।");
       return res.json();
     }
 
-    driveBackupBtn.addEventListener("click", async () => {
-      const payload = buildBackupPayload();
-      const jsonString = JSON.stringify(payload, null, 2);
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const timeTag = new Date().toTimeString().slice(0, 5).replace(":", "-");
-      const filename = `daily_accounts_backup_${todayStr}_${timeTag}.json`;
-      const jsonBlob = new Blob([jsonString], { type: "application/json;charset=utf-8;" });
+    async function shareFilesToDriveSheet(fileItems) {
+      if (typeof File !== "function" || !navigator.share) return { shared: false, aborted: false };
+      const files = fileItems.map((item) => new File([item.blob], item.filename, { type: item.mimeType }));
+      if (navigator.canShare && !navigator.canShare({ files })) {
+        return { shared: false, aborted: false };
+      }
+      try {
+        await navigator.share({
+          title: "দৈনন্দিন হিসাব ব্যাকআপ",
+          text: "Google Drive-এ সেভ করতে 'Drive / Save to Drive' নির্বাচন করুন।",
+          files
+        });
+        return { shared: true, aborted: false };
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          return { shared: false, aborted: true };
+        }
+        return { shared: false, aborted: false };
+      }
+    }
 
-      const originalText = driveBackupBtn.textContent;
-      driveBackupBtn.disabled = true;
-      driveBackupBtn.textContent = "ব্যাকআপ হচ্ছে...";
+    // Core dual-backup engine: ALWAYS saves to phone storage (when enabled, default true) AND Drive
+    async function executeDualBackup(fileItems, formatLabel, triggerBtn, busyLabel) {
+      const originalText = triggerBtn.textContent;
+      triggerBtn.disabled = true;
+      triggerBtn.textContent = busyLabel;
+
+      const shouldDownloadPhone = driveConfig.alsoDownload !== false;
+      const hasClientId = Boolean(String(driveConfig.clientId || "").trim());
+      const nowIso = new Date().toISOString();
+      let driveSuccess = false;
+      let phoneSuccess = false;
 
       try {
-        // Mode 1: Direct Google Drive API upload when Client ID is configured
-        if (String(driveConfig.clientId || "").trim()) {
-          await uploadJsonToGoogleDrive(jsonString, filename);
-          if (driveConfig.alsoDownload) {
-            triggerDownloadBlob(jsonBlob, filename);
-          }
-          showToast(`Google Drive-এ ব্যাকআপ সফল: ${filename}`, "success");
-          return;
+        // Step 1: Save to Phone Storage first so data is never lost
+        if (shouldDownloadPhone) {
+          await downloadFilesStaggered(fileItems);
+          phoneSuccess = true;
         }
 
-        // Mode 2: Native Mobile Share Sheet (Android / iOS "Save to Drive" — zero setup)
-        if (typeof File === "function" && navigator.share) {
-          const shareFile = new File([jsonBlob], filename, { type: "application/json" });
-          if (!navigator.canShare || navigator.canShare({ files: [shareFile] })) {
-            await navigator.share({
-              title: "দৈনন্দিন হিসাব ব্যাকআপ",
-              text: "Google Drive-এ সেভ করতে 'Drive' নির্বাচন করুন।",
-              files: [shareFile]
-            });
-            if (driveConfig.alsoDownload) {
-              triggerDownloadBlob(jsonBlob, filename);
+        // Step 2: Upload/Share to Google Drive
+        if (hasClientId) {
+          for (const item of fileItems) {
+            await uploadBlobToGoogleDrive(item.blob, item.filename, item.mimeType);
+          }
+          driveSuccess = true;
+        } else {
+          const shareRes = await shareFilesToDriveSheet(fileItems);
+          if (shareRes.shared) {
+            driveSuccess = true;
+          } else if (shareRes.aborted) {
+            if (phoneSuccess) {
+              saveBackupMeta({ lastPhoneBackupAt: nowIso, lastFormats: formatLabel });
+              showToast("ফোনে ব্যাকআপ সেভ হয়েছে (ড্রাইভ শেয়ার বাতিল)।", "info");
+            } else {
+              showToast("ব্যাকআপ বাতিল করা হয়েছে।");
             }
-            showToast("শেয়ার মেনু থেকে Drive নির্বাচন করে সেভ করুন।", "success");
             return;
           }
         }
 
-        // Fallback: Download JSON locally so no data is ever lost
-        triggerDownloadBlob(jsonBlob, filename);
-        showToast("ব্যাকআপ ফোনে সেভ হয়েছে। অটো-ড্রাইভের জন্য ⚙️ সেটিংস দেখুন।", "info");
-      } catch (err) {
-        if (err && err.name === "AbortError") {
-          showToast("ব্যাকআপ বাতিল করা হয়েছে।");
+        // Step 3: Record timestamps & show clear confirmation
+        const metaUpdate = { lastFormats: formatLabel };
+        if (phoneSuccess) metaUpdate.lastPhoneBackupAt = nowIso;
+        if (driveSuccess) metaUpdate.lastDriveBackupAt = nowIso;
+        saveBackupMeta(metaUpdate);
+
+        if (phoneSuccess && driveSuccess) {
+          showToast(
+            hasClientId
+              ? `${formatLabel} ফোনে ও Google Drive-এ ব্যাকআপ সফল!`
+              : `${formatLabel} ফোনে সেভ হয়েছে ও ড্রাইভ শেয়ার মেনু খোলা হয়েছে!`,
+            "success"
+          );
+        } else if (driveSuccess) {
+          showToast(`${formatLabel} Google Drive-এ ব্যাকআপ সফল!`, "success");
+        } else if (phoneSuccess) {
+          showToast(`${formatLabel} ফোনে সেভ হয়েছে। অটো-ড্রাইভের জন্য ⚙️ সেটিংস দেখুন।`, "info");
         } else {
-          triggerDownloadBlob(jsonBlob, filename);
-          showToast("সরাসরি ড্রাইভে পাঠানো যায়নি, তাই ফোনে সেভ করা হয়েছে।", "error");
+          await downloadFilesStaggered(fileItems);
+          saveBackupMeta({ lastPhoneBackupAt: nowIso, lastFormats: formatLabel });
+          showToast(`${formatLabel} ফোনে সেভ হয়েছে।`, "info");
         }
+      } catch (err) {
+        if (!phoneSuccess) {
+          await downloadFilesStaggered(fileItems);
+          saveBackupMeta({ lastPhoneBackupAt: nowIso, lastFormats: formatLabel });
+        }
+        showToast("সরাসরি ড্রাইভে পাঠানো যায়নি, তবে ফোনে ব্যাকআপ সেভ হয়েছে।", "error");
       } finally {
-        driveBackupBtn.disabled = false;
-        driveBackupBtn.textContent = originalText;
+        triggerBtn.disabled = false;
+        triggerBtn.textContent = originalText;
+      }
+    }
+
+    // 1. One-tap COMPLETE Backup: JSON + CSV + PDF -> Drive + Phone Storage
+    fullBackupBtn.addEventListener("click", async () => {
+      const tag = getTimestampTag();
+      const jsonBlob = new Blob([JSON.stringify(buildBackupPayload(), null, 2)], {
+        type: "application/json;charset=utf-8;"
+      });
+      const filesToBackup = [
+        {
+          blob: jsonBlob,
+          filename: `daily_accounts_full_${tag}.json`,
+          mimeType: "application/json"
+        }
+      ];
+
+      let formatLabel = "JSON";
+
+      if (driveConfig.includeCsvPdf !== false) {
+        const csvBlob = new Blob([buildCompleteCsvContent()], {
+          type: "text/csv;charset=utf-8;"
+        });
+        filesToBackup.push({
+          blob: csvBlob,
+          filename: `daily_accounts_full_${tag}.csv`,
+          mimeType: "text/csv"
+        });
+
+        try {
+          const pdfHtml = buildReportInnerHtml(records, debts, "সম্পূর্ণ ব্যাকআপ (সব মাস ও সব ঋণ)");
+          const pdfItem = await generatePdfBlobFromHtml(pdfHtml, `daily_accounts_full_${tag}`);
+          filesToBackup.push(pdfItem);
+          formatLabel = pdfItem.isFallback ? "JSON+CSV+HTML" : "JSON+CSV+PDF";
+        } catch (e) {
+          formatLabel = "JSON+CSV";
+        }
+      }
+
+      await executeDualBackup(
+        filesToBackup,
+        formatLabel,
+        fullBackupBtn,
+        "সম্পূর্ণ ব্যাকআপ হচ্ছে..."
+      );
+    });
+
+    // 2. JSON Backup (Drive + Phone)
+    driveBackupBtn.addEventListener("click", async () => {
+      const tag = getTimestampTag();
+      const jsonBlob = new Blob([JSON.stringify(buildBackupPayload(), null, 2)], {
+        type: "application/json;charset=utf-8;"
+      });
+      await executeDualBackup(
+        [
+          {
+            blob: jsonBlob,
+            filename: `daily_accounts_backup_${tag}.json`,
+            mimeType: "application/json"
+          }
+        ],
+        "JSON",
+        driveBackupBtn,
+        "JSON ব্যাকআপ হচ্ছে..."
+      );
+    });
+
+    // 3. Complete CSV Backup (Drive + Phone)
+    fullCsvBackupBtn.addEventListener("click", async () => {
+      const tag = getTimestampTag();
+      const csvBlob = new Blob([buildCompleteCsvContent()], {
+        type: "text/csv;charset=utf-8;"
+      });
+      await executeDualBackup(
+        [
+          {
+            blob: csvBlob,
+            filename: `daily_accounts_full_${tag}.csv`,
+            mimeType: "text/csv"
+          }
+        ],
+        "CSV",
+        fullCsvBackupBtn,
+        "CSV ব্যাকআপ হচ্ছে..."
+      );
+    });
+
+    // 4. Complete PDF Backup (Drive + Phone)
+    fullPdfBackupBtn.addEventListener("click", async () => {
+      const tag = getTimestampTag();
+      const pdfHtml = buildReportInnerHtml(records, debts, "সম্পূর্ণ ব্যাকআপ (সব মাস ও সব ঋণ)");
+      try {
+        const pdfItem = await generatePdfBlobFromHtml(pdfHtml, `daily_accounts_full_${tag}`);
+        await executeDualBackup(
+          [pdfItem],
+          pdfItem.isFallback ? "HTML" : "PDF",
+          fullPdfBackupBtn,
+          "PDF ব্যাকআপ হচ্ছে..."
+        );
+      } catch (err) {
+        showToast("PDF ব্যাকআপ তৈরি করতে সমস্যা হয়েছে।", "error");
       }
     });
 
+    // 5. Phone-only JSON download
+    backupJsonBtn.addEventListener("click", () => {
+      const payload = buildBackupPayload();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {
+        type: "application/json;charset=utf-8;"
+      });
+      const filename = `daily_accounts_backup_${getTimestampTag()}.json`;
+      triggerDownloadBlob(blob, filename);
+      saveBackupMeta({ lastPhoneBackupAt: new Date().toISOString(), lastFormats: "JSON" });
+      showToast(`ব্যাকআপ ফোনে সেভ হয়েছে: ${filename}`, "success");
+    });
+
+    // Drive Settings Modal
     driveSettingsBtn.addEventListener("click", () => {
       driveClientIdInput.value = driveConfig.clientId || "";
-      driveAlsoDownloadInput.checked = Boolean(driveConfig.alsoDownload);
+      driveAlsoDownloadInput.checked = driveConfig.alsoDownload !== false;
+      driveIncludeCsvPdfInput.checked = driveConfig.includeCsvPdf !== false;
       driveBackupList.innerHTML = "";
       updateDriveStatusUI();
       driveModal.classList.add("open");
@@ -2278,6 +2816,7 @@
       }
       driveConfig.clientId = cleanedId;
       driveConfig.alsoDownload = driveAlsoDownloadInput.checked;
+      driveConfig.includeCsvPdf = driveIncludeCsvPdfInput.checked;
       saveDriveConfig();
       showToast("ড্রাইভ সেটিংস সেভ হয়েছে।", "success");
     });
@@ -2285,6 +2824,7 @@
     connectDriveBtn.addEventListener("click", async () => {
       driveConfig.clientId = driveClientIdInput.value.trim();
       driveConfig.alsoDownload = driveAlsoDownloadInput.checked;
+      driveConfig.includeCsvPdf = driveIncludeCsvPdfInput.checked;
       saveDriveConfig();
 
       if (!driveConfig.clientId) {
@@ -2310,16 +2850,18 @@
       try {
         const token = await getDriveAccessToken(true);
         const folderId = await getOrCreateBackupFolderId(token);
-        const q = encodeURIComponent(`'${folderId}' in parents and mimeType='application/json' and trashed=false`);
+        const q = encodeURIComponent(
+          `'${folderId}' in parents and (mimeType='application/json' or mimeType='text/csv') and trashed=false`
+        );
         const res = await fetch(
-          `https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=createdTime desc&pageSize=10&fields=files(id,name,createdTime)`,
+          `https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=createdTime desc&pageSize=15&fields=files(id,name,mimeType,createdTime)`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
         if (!res.ok) throw new Error("LIST_FAILED");
         const data = await res.json();
         const files = Array.isArray(data.files) ? data.files : [];
         if (files.length === 0) {
-          driveBackupList.innerHTML = `<div style="font-size:0.82rem;color:#64748b;">Google Drive-এ কোনো ব্যাকআপ ফাইল পাওয়া যায়নি।</div>`;
+          driveBackupList.innerHTML = `<div style="font-size:0.82rem;color:#64748b;">Google Drive-এ কোনো JSON বা CSV ব্যাকআপ ফাইল পাওয়া যায়নি।</div>`;
           return;
         }
         driveBackupList.innerHTML = files
@@ -2349,19 +2891,29 @@
           { headers: { Authorization: `Bearer ${token}` } }
         );
         if (!res.ok) throw new Error("DOWNLOAD_FAILED");
-        const parsed = await res.json();
+        const rawText = await res.text();
+        const isCsv = String(fileName || "").toLowerCase().endsWith(".csv");
+        const parsed = isCsv ? parseCompleteCsvToPayload(rawText) : JSON.parse(rawText);
+        if (!parsed) {
+          showToast("ফাইলটি পড়া যায়নি।", "error");
+          return;
+        }
         const result = applyRestorePayload(parsed);
         if (!result.ok) {
           showToast(result.error, "error");
           return;
         }
         driveModal.classList.remove("open");
-        showToast(`${fileName} থেকে ${result.addedCount}টি নতুন হিসাব রিস্টোর হয়েছে।`, "success");
+        showToast(
+          `${fileName} থেকে রিস্টোর সফল: ${result.addedCount}টি লেনদেন, ${result.addedDebts || 0}টি ঋণ, ${result.mergedPayments || 0}টি পরিশোধ যুক্ত হয়েছে।`,
+          "success"
+        );
       } catch (err) {
         showToast("Google Drive থেকে ফাইল রিস্টোর করা যায়নি।", "error");
       }
     });
 
+    // Local Restore (supports both JSON and CSV)
     restoreJsonBtn.addEventListener("click", () => {
       restoreFileInput.value = "";
       restoreFileInput.click();
@@ -2374,15 +2926,24 @@
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const parsed = JSON.parse(String(reader.result || ""));
+          const text = String(reader.result || "");
+          const isCsv = file.name.toLowerCase().endsWith(".csv") || file.type === "text/csv";
+          const parsed = isCsv ? parseCompleteCsvToPayload(text) : JSON.parse(text);
+          if (!parsed) {
+            showToast("ফাইলটি পড়া যায়নি। সঠিক JSON বা CSV ব্যাকআপ দিন।", "error");
+            return;
+          }
           const result = applyRestorePayload(parsed);
           if (!result.ok) {
             showToast(result.error, "error");
             return;
           }
-          showToast(`রিস্টোর সম্পন্ন হয়েছে। নতুন ${result.addedCount}টি হিসাব যুক্ত হয়েছে।`, "success");
+          showToast(
+            `রিস্টোর সম্পন্ন: ${result.addedCount}টি লেনদেন, ${result.addedDebts || 0}টি ঋণ, ${result.mergedPayments || 0}টি পরিশোধ যুক্ত হয়েছে।`,
+            "success"
+          );
         } catch (err) {
-          showToast("JSON ফাইলটি পড়া যায়নি। ফাইলটি সঠিক কি না যাচাই করুন।", "error");
+          showToast("ফাইলটি পড়া যায়নি। ফাইলটি সঠিক কি না যাচাই করুন।", "error");
         }
       };
       reader.readAsText(file, "utf-8");
