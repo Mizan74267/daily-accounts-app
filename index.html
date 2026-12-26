@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="দৈনন্দিন হিসাব" />
   <link rel="manifest" href="./manifest.json" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous"></script>
   <style>
     :root {
       --bg: #f3f4f6;
@@ -779,6 +779,44 @@
       color: #111827;
     }
 
+    .backup-ready-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .backup-ready-btn {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .backup-ready-btn.share-primary {
+      background: var(--drive);
+      border-color: var(--drive);
+      color: #ffffff;
+      justify-content: center;
+    }
+
+    .backup-ready-btn.pdf-print {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #ffffff;
+      justify-content: center;
+    }
+
     .drive-file-list {
       margin-top: 10px;
       display: flex;
@@ -807,15 +845,44 @@
       color: #fff;
     }
 
-    #pdfRenderHost {
+    /* Fixed wrapper avoids blank html2canvas renders on Android Chrome / WebView */
+    #pdfRenderWrapper {
       position: fixed;
-      left: -10000px;
+      left: 0;
       top: 0;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    #pdfRenderHost {
       width: 794px;
       background: #ffffff;
       color: #111827;
       padding: 28px;
-      z-index: -1;
+      opacity: 1;
+    }
+
+    /* Native Android Print / Save as PDF fallback */
+    #printReportHost {
+      display: none;
+    }
+
+    @media print {
+      body > *:not(#printReportHost) {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      #printReportHost {
+        display: block !important;
+        padding: 16px;
+        width: 100%;
+      }
     }
   </style>
 </head>
@@ -1002,21 +1069,37 @@
     </div>
   </div>
 
+  <!-- Backup Ready Modal (keeps fresh user gesture for Drive Share & Phone Downloads) -->
+  <div class="modal-backdrop" id="backupReadyModal">
+    <div class="modal-card">
+      <h3 id="backupReadyTitle">ব্যাকআপ ফাইল প্রস্তুত</h3>
+      <p id="backupReadyDesc"></p>
+      <div class="backup-ready-list" id="backupReadyList"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary-modal" id="closeBackupReadyBtn">বন্ধ করুন</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Google Drive Settings & Restore Modal -->
   <div class="modal-backdrop" id="driveModal">
     <div class="modal-card">
       <h3>Google Drive ব্যাকআপ সেটিংস</h3>
       <div class="modal-hint">
-        <strong>মোবাইল শেয়ার মোড (সহজ):</strong> কোনো সেটআপ ছাড়াই ব্যাকআপ বাটন চাপলে ফোনের স্টোরেজে ফাইল সেভ হবে এবং একই সাথে Share মেনু খুলবে—সেখান থেকে <strong>Drive / Save to Drive</strong> বেছে নিন।<br /><br />
-        <strong>সরাসরি অটো-আপলোড (API মোড):</strong> নিচে আপনার Google OAuth Client ID বসিয়ে কানেক্ট করলে এক ট্যাপেই সরাসরি আপনার Google Drive-এর <code>DailyAccountsBackup</code> ফোল্ডারে JSON, CSV ও PDF ব্যাকআপ আপলোড হবে এবং ফোনেও সেভ হবে।
+        <strong>১. মোবাইল শেয়ার মোড (কোনো সেটআপ ছাড়াই):</strong> ব্যাকআপ বাটন চাপলে ফাইল তৈরি হবে এবং একটি মেনু খুলবে—সেখান থেকে <strong>Google Drive-এ শেয়ার করুন</strong> চাপলে ড্রাইভের <code>Save to Drive</code> অপশন আসবে, আর প্রতিটি ফাইলে চাপলে ফোনে সেভ হবে।<br /><br />
+        <strong>২. সরাসরি অটো-আপলোড (API মোড):</strong> শুধু ইমেইল দিয়ে সরাসরি অটো-আপলোড হয় না; এর জন্য Google Cloud Console থেকে একটি <strong>Google OAuth Client ID</strong> বানিয়ে নিচে বসাতে হবে। তখন এক ট্যাপেই সরাসরি <code>DailyAccountsBackup</code> ফোল্ডারে আপলোড হবে।
       </div>
       <div class="field">
-        <label for="driveClientIdInput">Google OAuth Client ID (ঐচ্ছিক)</label>
+        <label for="driveEmailInput">Google Drive ইমেইল (রেফারেন্স / অটো-সিলেক্ট)</label>
+        <input type="email" id="driveEmailInput" placeholder="example@gmail.com" />
+      </div>
+      <div class="field">
+        <label for="driveClientIdInput">Google OAuth Client ID (সরাসরি আপলোডের জন্য)</label>
         <input type="text" id="driveClientIdInput" placeholder="123456-abc.apps.googleusercontent.com" />
       </div>
       <label class="checkbox-row">
         <input type="checkbox" id="driveAlsoDownloadInput" checked />
-        ড্রাইভে ব্যাকআপের সাথে ফোনের স্টোরেজেও কপি সেভ করুন (সুপারিশকৃত)
+        ড্রাইভে ব্যাকআপের সাথে ফোনে সেভ করার অপশনও দেখাও (সুপারিশকৃত)
       </label>
       <label class="checkbox-row">
         <input type="checkbox" id="driveIncludeCsvPdfInput" checked />
@@ -1035,7 +1118,10 @@
     </div>
   </div>
 
-  <div id="pdfRenderHost" aria-hidden="true"></div>
+  <div id="pdfRenderWrapper" aria-hidden="true">
+    <div id="pdfRenderHost"></div>
+  </div>
+  <div id="printReportHost" aria-hidden="true"></div>
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1046,6 +1132,7 @@
     const BACKUP_META_KEY = "daily_accounts_backup_meta_v1";
     const DRIVE_FOLDER_NAME = "DailyAccountsBackup";
     const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
+    const DEFAULT_DRIVE_EMAIL = "mizan7426789@gmail.com";
 
     const DEFAULT_CATEGORIES = [
       "জ্বালানি / গাড়ি",
@@ -1085,13 +1172,15 @@
     if (!Array.isArray(debts)) debts = [];
 
     let driveConfig = safeGetStorage(DRIVE_CONFIG_KEY, {
+      email: DEFAULT_DRIVE_EMAIL,
       clientId: "",
       alsoDownload: true,
       includeCsvPdf: true
     });
     if (!driveConfig || typeof driveConfig !== "object") {
-      driveConfig = { clientId: "", alsoDownload: true, includeCsvPdf: true };
+      driveConfig = { email: DEFAULT_DRIVE_EMAIL, clientId: "", alsoDownload: true, includeCsvPdf: true };
     }
+    if (!driveConfig.email) driveConfig.email = DEFAULT_DRIVE_EMAIL;
     if (typeof driveConfig.alsoDownload !== "boolean") driveConfig.alsoDownload = true;
     if (typeof driveConfig.includeCsvPdf !== "boolean") driveConfig.includeCsvPdf = true;
 
@@ -1154,6 +1243,7 @@
     const driveStatusBadge = document.getElementById("driveStatusBadge");
     const pdfBtn = document.getElementById("pdfBtn");
     const pdfRenderHost = document.getElementById("pdfRenderHost");
+    const printReportHost = document.getElementById("printReportHost");
     const toastEl = document.getElementById("toast");
 
     const appModal = document.getElementById("appModal");
@@ -1163,7 +1253,14 @@
     const appModalInput = document.getElementById("appModalInput");
     const appModalActions = document.getElementById("appModalActions");
 
+    const backupReadyModal = document.getElementById("backupReadyModal");
+    const backupReadyTitle = document.getElementById("backupReadyTitle");
+    const backupReadyDesc = document.getElementById("backupReadyDesc");
+    const backupReadyList = document.getElementById("backupReadyList");
+    const closeBackupReadyBtn = document.getElementById("closeBackupReadyBtn");
+
     const driveModal = document.getElementById("driveModal");
+    const driveEmailInput = document.getElementById("driveEmailInput");
     const driveClientIdInput = document.getElementById("driveClientIdInput");
     const driveAlsoDownloadInput = document.getElementById("driveAlsoDownloadInput");
     const driveIncludeCsvPdfInput = document.getElementById("driveIncludeCsvPdfInput");
@@ -1206,7 +1303,7 @@
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         toastEl.classList.remove("show");
-      }, 3800);
+      }, 4200);
     }
 
     function openAlertModal(title, message) {
@@ -1295,6 +1392,16 @@
       });
     }
 
+    closeBackupReadyBtn.addEventListener("click", () => {
+      backupReadyModal.classList.remove("open");
+    });
+
+    backupReadyModal.addEventListener("click", (e) => {
+      if (e.target === backupReadyModal) {
+        backupReadyModal.classList.remove("open");
+      }
+    });
+
     function normalizePartyName(name) {
       return String(name || "").trim().replace(/\s+/g, " ");
     }
@@ -1332,6 +1439,7 @@
       const fmtTxt = backupMeta.lastFormats ? ` (${backupMeta.lastFormats})` : "";
       backupStatusText.innerHTML =
         `মোট ডেটা: <strong>${records.length}</strong>টি লেনদেন • <strong>${debts.length}</strong>টি ঋণ/বাকি • <strong>${paymentCount}</strong>টি পরিশোধ • <strong>${categories.length}</strong>টি খাত<br />` +
+        `ইমেইল: ${escapeHtml(driveConfig.email || DEFAULT_DRIVE_EMAIL)}<br />` +
         `ফোন ব্যাকআপ: ${escapeHtml(phoneTxt)}<br />` +
         `ড্রাইভ ব্যাকআপ: ${escapeHtml(driveTxt)}${escapeHtml(fmtTxt)}`;
     }
@@ -1346,7 +1454,7 @@
         driveAuthStateText.textContent = "অবস্থা: Client ID সেভ আছে। “ড্রাইভ কানেক্ট” বা যেকোনো ব্যাকআপ বাটন চাপুন।";
       } else {
         driveStatusBadge.textContent = "ড্রাইভ: শেয়ার মোড";
-        driveAuthStateText.textContent = "অবস্থা: মোবাইল Share মোড + ফোন স্টোরেজ ব্যাকআপ চালু আছে।";
+        driveAuthStateText.textContent = "অবস্থা: মোবাইল Share মোড চালু আছে। সরাসরি অটো-আপলোডের জন্য Client ID দিন।";
       }
     }
 
@@ -1954,33 +2062,105 @@
       const a = document.createElement("a");
       a.href = url;
       a.download = filename;
+      a.rel = "noopener";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 2500);
+      // Longer timeout so Android Download Manager finishes reading large PDFs
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
     }
 
-    function downloadFilesStaggered(fileItems) {
-      return new Promise((resolve) => {
-        if (!fileItems.length) {
-          resolve();
-          return;
+    function openPrintPdfFallback(reportInnerHtml) {
+      printReportHost.innerHTML = reportInnerHtml;
+      backupReadyModal.classList.remove("open");
+      setTimeout(() => {
+        window.print();
+      }, 150);
+    }
+
+    function canShareFiles(fileItems) {
+      if (typeof File !== "function" || !navigator.share) return false;
+      try {
+        const files = fileItems.map((item) => new File([item.blob], item.filename, { type: item.mimeType }));
+        if (navigator.canShare) {
+          return navigator.canShare({ files });
         }
-        fileItems.forEach((item, index) => {
-          setTimeout(() => {
-            triggerDownloadBlob(item.blob, item.filename);
-            if (index === fileItems.length - 1) {
-              resolve();
-            }
-          }, index * 480);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // Modal where EVERY button executes inside a fresh user tap (fixes Android blocked share/downloads)
+    function showBackupReadyModal({ title, description, fileItems, formatLabel, reportInnerHtml, driveAlreadyUploaded }) {
+      backupReadyTitle.textContent = title;
+      backupReadyDesc.textContent = description;
+      backupReadyList.innerHTML = "";
+
+      const nowIso = () => new Date().toISOString();
+
+      // 1. Share to Google Drive (fresh user gesture!)
+      if (!driveAlreadyUploaded) {
+        const shareBtn = document.createElement("button");
+        shareBtn.type = "button";
+        shareBtn.className = "backup-ready-btn share-primary";
+        shareBtn.textContent = "☁️ Google Drive-এ শেয়ার করুন (Save to Drive)";
+        shareBtn.addEventListener("click", async () => {
+          const res = await shareFilesToDriveSheet(fileItems);
+          if (res.shared) {
+            saveBackupMeta({ lastDriveBackupAt: nowIso(), lastFormats: formatLabel });
+            showToast("শেয়ার মেনু থেকে Google Drive-এ পাঠানো হয়েছে!", "success");
+          } else if (res.aborted) {
+            showToast("ড্রাইভ শেয়ার বাতিল করা হয়েছে।");
+          } else {
+            showToast("এই অ্যাপ/ব্রাউজারে শেয়ার মেনু সাপোর্ট নেই। নিচের বাটন থেকে ফোনে সেভ করে ড্রাইভে আপলোড করুন।", "error");
+          }
         });
+        backupReadyList.appendChild(shareBtn);
+      }
+
+      // 2. Individual Phone Storage download buttons (never blocked by multi-download popup blocker)
+      fileItems.forEach((item) => {
+        const dlBtn = document.createElement("button");
+        dlBtn.type = "button";
+        dlBtn.className = "backup-ready-btn";
+        const sizeKb = Math.max(1, Math.round(item.blob.size / 1024));
+        const labelText = document.createElement("span");
+        labelText.textContent = `💾 ফোনে সেভ: ${item.filename}`;
+        const sizeSpan = document.createElement("span");
+        sizeSpan.style.color = "#64748b";
+        sizeSpan.style.fontSize = "0.78rem";
+        sizeSpan.textContent = `${sizeKb} KB`;
+        dlBtn.appendChild(labelText);
+        dlBtn.appendChild(sizeSpan);
+        dlBtn.addEventListener("click", () => {
+          triggerDownloadBlob(item.blob, item.filename);
+          saveBackupMeta({ lastPhoneBackupAt: nowIso(), lastFormats: formatLabel });
+          showToast(`ডাউনলোড শুরু হয়েছে: ${item.filename}`, "success");
+        });
+        backupReadyList.appendChild(dlBtn);
       });
+
+      // 3. Guaranteed Native Android Print -> Save as PDF button
+      if (reportInnerHtml) {
+        const printBtn = document.createElement("button");
+        printBtn.type = "button";
+        printBtn.className = "backup-ready-btn pdf-print";
+        printBtn.textContent = "🖨️ প্রিন্ট / Save as PDF (বিকল্প PDF)";
+        printBtn.addEventListener("click", () => {
+          saveBackupMeta({ lastPhoneBackupAt: nowIso(), lastFormats: formatLabel });
+          openPrintPdfFallback(reportInnerHtml);
+        });
+        backupReadyList.appendChild(printBtn);
+      }
+
+      backupReadyModal.classList.add("open");
     }
 
     function buildBackupPayload() {
       return {
         app: "দৈনন্দিন হিসাব",
-        version: 3,
+        version: 4,
         exportedAt: new Date().toISOString(),
         categories: [...categories],
         records: records.map((r) => ({ ...r })),
@@ -1996,7 +2176,6 @@
       };
     }
 
-    // Complete CSV containing ALL transactions, ALL categories, ALL debts (active+settled), and ALL payments
     function buildCompleteCsvContent() {
       const headers = [
         "Section",
@@ -2153,7 +2332,6 @@
             debtById.set(dId, newDebt);
             addedDebts++;
           } else {
-            // Merge any missing payments into existing debt record
             const existing = debtById.get(dId);
             if (!Array.isArray(existing.payments)) existing.payments = [];
             const existingPayIds = new Set(existing.payments.map((p) => String(p.id)));
@@ -2251,7 +2429,6 @@
         };
       }
 
-      // Simple monthly CSV fallback: Date,Type,Category,Description,Amount
       if (header.includes("date") && header.includes("amount")) {
         for (let i = 1; i < rawLines.length; i++) {
           const cols = parseCsvLine(rawLines[i]);
@@ -2376,11 +2553,17 @@
       if (typeof window.html2canvas === "function" && window.jspdf && typeof window.jspdf.jsPDF === "function") {
         pdfRenderHost.innerHTML = reportInnerHtml;
         try {
+          if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+          }
           const canvas = await window.html2canvas(pdfRenderHost, {
             scale: 2,
             backgroundColor: "#ffffff",
             useCORS: true,
-            logging: false
+            logging: false,
+            scrollX: 0,
+            scrollY: 0,
+            windowWidth: 794
           });
 
           const { jsPDF } = window.jspdf;
@@ -2420,7 +2603,6 @@
         }
       }
 
-      // Offline fallback when CDN scripts aren't loaded
       const fallbackHtml = `<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>দৈনন্দিন হিসাব রিপোর্ট</title></head><body style="margin:20px;">${reportInnerHtml}</body></html>`;
       return {
         blob: new Blob([fallbackHtml], { type: "text/html;charset=utf-8;" }),
@@ -2430,7 +2612,7 @@
       };
     }
 
-    // Monthly CSV export (current filter/month view)
+    // Monthly CSV export
     document.getElementById("exportBtn").addEventListener("click", () => {
       const rowsToExport = getMonthFilteredRecords();
       const headers = ["Date", "Type", "Category", "Description", "Amount"];
@@ -2443,10 +2625,10 @@
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const filename = currentMonth === "সব" ? "daily_accounts_all_tx.csv" : `daily_accounts_${currentMonth}.csv`;
       triggerDownloadBlob(blob, filename);
-      showToast(`মাসিক CSV সেভ হয়েছে: ${filename}`, "success");
+      showToast(`মাসিক CSV সেভ শুরু হয়েছে: ${filename}`, "success");
     });
 
-    // Monthly PDF export (current filter/month view)
+    // Monthly PDF export (always opens ready modal with direct save + print fallback)
     pdfBtn.addEventListener("click", async () => {
       const monthRecords = getMonthFilteredRecords().filter((r) => {
         const typeMatch = currentFilter === "সব" ? true : r.type === currentFilter;
@@ -2461,15 +2643,25 @@
       pdfBtn.textContent = "PDF হচ্ছে...";
       try {
         const res = await generatePdfBlobFromHtml(reportHtml, baseName);
-        triggerDownloadBlob(res.blob, res.filename);
-        showToast(
-          res.isFallback
-            ? "অফলাইন থাকায় HTML রিপোর্ট ফোনে সেভ হয়েছে।"
-            : `PDF ফোনে সেভ হয়েছে: ${res.filename}`,
-          res.isFallback ? "info" : "success"
-        );
+        showBackupReadyModal({
+          title: res.isFallback ? "অফলাইন রিপোর্ট প্রস্তুত" : "মাসিক PDF প্রস্তুত",
+          description: res.isFallback
+            ? "PDF লাইব্রেরি লোড না হওয়ায় নিচে “প্রিন্ট / Save as PDF” চাপুন অথবা HTML ফাইলটি সেভ করুন।"
+            : "ফোনে PDF সেভ করতে বা Google Drive-এ পাঠাতে নিচের বাটনে ট্যাপ করুন।",
+          fileItems: [res],
+          formatLabel: res.isFallback ? "HTML" : "PDF",
+          reportInnerHtml: reportHtml,
+          driveAlreadyUploaded: false
+        });
       } catch (err) {
-        showToast("PDF তৈরি করতে সমস্যা হয়েছে।", "error");
+        showBackupReadyModal({
+          title: "বিকল্প PDF পদ্ধতি",
+          description: "সরাসরি PDF তৈরি করা যায়নি। নিচের “প্রিন্ট / Save as PDF” বাটনে ট্যাপ করে Android-এর Save as PDF দিয়ে সেভ করুন।",
+          fileItems: [],
+          formatLabel: "PDF",
+          reportInnerHtml: reportHtml,
+          driveAlreadyUploaded: true
+        });
       } finally {
         pdfBtn.disabled = false;
         pdfBtn.textContent = originalLabel;
@@ -2507,6 +2699,7 @@
         const tokenClient = window.google.accounts.oauth2.initTokenClient({
           client_id: clientId,
           scope: DRIVE_SCOPE,
+          hint: driveConfig.email || DEFAULT_DRIVE_EMAIL,
           callback: (resp) => {
             if (resp && resp.access_token) {
               driveAccessToken = resp.access_token;
@@ -2601,82 +2794,67 @@
       }
     }
 
-    // Core dual-backup engine: ALWAYS saves to phone storage (when enabled, default true) AND Drive
-    async function executeDualBackup(fileItems, formatLabel, triggerBtn, busyLabel) {
+    // Dual-backup engine: uploads via API if configured, otherwise opens Backup Ready Modal
+    // so every Share/Download tap has a fresh Android user gesture!
+    async function executeDualBackup(fileItems, formatLabel, triggerBtn, busyLabel, reportInnerHtml = "") {
       const originalText = triggerBtn.textContent;
       triggerBtn.disabled = true;
       triggerBtn.textContent = busyLabel;
 
-      const shouldDownloadPhone = driveConfig.alsoDownload !== false;
       const hasClientId = Boolean(String(driveConfig.clientId || "").trim());
       const nowIso = new Date().toISOString();
-      let driveSuccess = false;
-      let phoneSuccess = false;
 
       try {
-        // Step 1: Save to Phone Storage first so data is never lost
-        if (shouldDownloadPhone) {
-          await downloadFilesStaggered(fileItems);
-          phoneSuccess = true;
-        }
-
-        // Step 2: Upload/Share to Google Drive
         if (hasClientId) {
           for (const item of fileItems) {
             await uploadBlobToGoogleDrive(item.blob, item.filename, item.mimeType);
           }
-          driveSuccess = true;
-        } else {
-          const shareRes = await shareFilesToDriveSheet(fileItems);
-          if (shareRes.shared) {
-            driveSuccess = true;
-          } else if (shareRes.aborted) {
-            if (phoneSuccess) {
-              saveBackupMeta({ lastPhoneBackupAt: nowIso, lastFormats: formatLabel });
-              showToast("ফোনে ব্যাকআপ সেভ হয়েছে (ড্রাইভ শেয়ার বাতিল)।", "info");
-            } else {
-              showToast("ব্যাকআপ বাতিল করা হয়েছে।");
-            }
-            return;
+          saveBackupMeta({ lastDriveBackupAt: nowIso, lastFormats: formatLabel });
+          showToast(`${formatLabel} সরাসরি Google Drive-এ ব্যাকআপ সফল!`, "success");
+
+          if (driveConfig.alsoDownload !== false) {
+            showBackupReadyModal({
+              title: "ড্রাইভ ব্যাকআপ সফল!",
+              description: "ফাইলগুলো Google Drive-এ আপলোড হয়েছে। ফোনের স্টোরেজেও কপি রাখতে নিচে ট্যাপ করুন:",
+              fileItems,
+              formatLabel,
+              reportInnerHtml,
+              driveAlreadyUploaded: true
+            });
           }
-        }
-
-        // Step 3: Record timestamps & show clear confirmation
-        const metaUpdate = { lastFormats: formatLabel };
-        if (phoneSuccess) metaUpdate.lastPhoneBackupAt = nowIso;
-        if (driveSuccess) metaUpdate.lastDriveBackupAt = nowIso;
-        saveBackupMeta(metaUpdate);
-
-        if (phoneSuccess && driveSuccess) {
-          showToast(
-            hasClientId
-              ? `${formatLabel} ফোনে ও Google Drive-এ ব্যাকআপ সফল!`
-              : `${formatLabel} ফোনে সেভ হয়েছে ও ড্রাইভ শেয়ার মেনু খোলা হয়েছে!`,
-            "success"
-          );
-        } else if (driveSuccess) {
-          showToast(`${formatLabel} Google Drive-এ ব্যাকআপ সফল!`, "success");
-        } else if (phoneSuccess) {
-          showToast(`${formatLabel} ফোনে সেভ হয়েছে। অটো-ড্রাইভের জন্য ⚙️ সেটিংস দেখুন।`, "info");
         } else {
-          await downloadFilesStaggered(fileItems);
-          saveBackupMeta({ lastPhoneBackupAt: nowIso, lastFormats: formatLabel });
-          showToast(`${formatLabel} ফোনে সেভ হয়েছে।`, "info");
+          // Share mode: present fresh-gesture modal (fixes silent Android Share/Download blocking)
+          showBackupReadyModal({
+            title: `ব্যাকআপ ফাইল প্রস্তুত (${formatLabel})`,
+            description: "Android-এ ব্রাউজার ব্লক এড়াতে নিচের বাটনে ট্যাপ করে Google Drive-এ শেয়ার করুন অথবা ফোনে সেভ করুন।",
+            fileItems,
+            formatLabel,
+            reportInnerHtml,
+            driveAlreadyUploaded: false
+          });
         }
       } catch (err) {
-        if (!phoneSuccess) {
-          await downloadFilesStaggered(fileItems);
-          saveBackupMeta({ lastPhoneBackupAt: nowIso, lastFormats: formatLabel });
-        }
-        showToast("সরাসরি ড্রাইভে পাঠানো যায়নি, তবে ফোনে ব্যাকআপ সেভ হয়েছে।", "error");
+        showToast("সরাসরি ড্রাইভে আপলোড যায়নি। নিচের মেনু থেকে শেয়ার বা ফোনে সেভ করুন।", "error");
+        showBackupReadyModal({
+          title: `ব্যাকআপ ফাইল প্রস্তুত (${formatLabel})`,
+          description: "সরাসরি API আপলোড ব্যর্থ হয়েছে (অ্যাপে Client ID বা Google লগইন যাচাই করুন)। নিচ থেকে শেয়ার বা ফোনে সেভ করুন:",
+          fileItems,
+          formatLabel,
+          reportInnerHtml,
+          driveAlreadyUploaded: false
+        });
       } finally {
         triggerBtn.disabled = false;
         triggerBtn.textContent = originalText;
       }
     }
 
-    // 1. One-tap COMPLETE Backup: JSON + CSV + PDF -> Drive + Phone Storage
+    // 1. One-tap COMPLETE Backup: JSON + CSV + PDF
     fullBackupBtn.addEventListener("click", async () => {
+      const originalText = fullBackupBtn.textContent;
+      fullBackupBtn.disabled = true;
+      fullBackupBtn.textContent = "ব্যাকআপ তৈরি হচ্ছে...";
+
       const tag = getTimestampTag();
       const jsonBlob = new Blob([JSON.stringify(buildBackupPayload(), null, 2)], {
         type: "application/json;charset=utf-8;"
@@ -2690,6 +2868,7 @@
       ];
 
       let formatLabel = "JSON";
+      let pdfHtml = "";
 
       if (driveConfig.includeCsvPdf !== false) {
         const csvBlob = new Blob([buildCompleteCsvContent()], {
@@ -2701,8 +2880,8 @@
           mimeType: "text/csv"
         });
 
+        pdfHtml = buildReportInnerHtml(records, debts, "সম্পূর্ণ ব্যাকআপ (সব মাস ও সব ঋণ)");
         try {
-          const pdfHtml = buildReportInnerHtml(records, debts, "সম্পূর্ণ ব্যাকআপ (সব মাস ও সব ঋণ)");
           const pdfItem = await generatePdfBlobFromHtml(pdfHtml, `daily_accounts_full_${tag}`);
           filesToBackup.push(pdfItem);
           formatLabel = pdfItem.isFallback ? "JSON+CSV+HTML" : "JSON+CSV+PDF";
@@ -2711,11 +2890,15 @@
         }
       }
 
+      fullBackupBtn.disabled = false;
+      fullBackupBtn.textContent = originalText;
+
       await executeDualBackup(
         filesToBackup,
         formatLabel,
         fullBackupBtn,
-        "সম্পূর্ণ ব্যাকআপ হচ্ছে..."
+        "ড্রাইভে পাঠানো হচ্ছে...",
+        pdfHtml
       );
     });
 
@@ -2761,18 +2944,34 @@
 
     // 4. Complete PDF Backup (Drive + Phone)
     fullPdfBackupBtn.addEventListener("click", async () => {
+      const originalText = fullPdfBackupBtn.textContent;
+      fullPdfBackupBtn.disabled = true;
+      fullPdfBackupBtn.textContent = "PDF তৈরি হচ্ছে...";
+
       const tag = getTimestampTag();
       const pdfHtml = buildReportInnerHtml(records, debts, "সম্পূর্ণ ব্যাকআপ (সব মাস ও সব ঋণ)");
       try {
         const pdfItem = await generatePdfBlobFromHtml(pdfHtml, `daily_accounts_full_${tag}`);
+        fullPdfBackupBtn.disabled = false;
+        fullPdfBackupBtn.textContent = originalText;
         await executeDualBackup(
           [pdfItem],
           pdfItem.isFallback ? "HTML" : "PDF",
           fullPdfBackupBtn,
-          "PDF ব্যাকআপ হচ্ছে..."
+          "PDF ব্যাকআপ হচ্ছে...",
+          pdfHtml
         );
       } catch (err) {
-        showToast("PDF ব্যাকআপ তৈরি করতে সমস্যা হয়েছে।", "error");
+        fullPdfBackupBtn.disabled = false;
+        fullPdfBackupBtn.textContent = originalText;
+        showBackupReadyModal({
+          title: "বিকল্প PDF পদ্ধতি",
+          description: "সরাসরি PDF তৈরি করা যায়নি। নিচের “প্রিন্ট / Save as PDF” বাটনে ট্যাপ করে Android-এর Save as PDF দিয়ে সেভ করুন।",
+          fileItems: [],
+          formatLabel: "PDF",
+          reportInnerHtml: pdfHtml,
+          driveAlreadyUploaded: true
+        });
       }
     });
 
@@ -2785,11 +2984,12 @@
       const filename = `daily_accounts_backup_${getTimestampTag()}.json`;
       triggerDownloadBlob(blob, filename);
       saveBackupMeta({ lastPhoneBackupAt: new Date().toISOString(), lastFormats: "JSON" });
-      showToast(`ব্যাকআপ ফোনে সেভ হয়েছে: ${filename}`, "success");
+      showToast(`ব্যাকআপ ফোনে সেভ শুরু হয়েছে: ${filename}`, "success");
     });
 
     // Drive Settings Modal
     driveSettingsBtn.addEventListener("click", () => {
+      driveEmailInput.value = driveConfig.email || DEFAULT_DRIVE_EMAIL;
       driveClientIdInput.value = driveConfig.clientId || "";
       driveAlsoDownloadInput.checked = driveConfig.alsoDownload !== false;
       driveIncludeCsvPdfInput.checked = driveConfig.includeCsvPdf !== false;
@@ -2810,18 +3010,22 @@
 
     saveDriveSettingsBtn.addEventListener("click", () => {
       const cleanedId = driveClientIdInput.value.trim();
-      if (cleanedId !== driveConfig.clientId) {
+      const cleanedEmail = driveEmailInput.value.trim() || DEFAULT_DRIVE_EMAIL;
+      if (cleanedId !== driveConfig.clientId || cleanedEmail !== driveConfig.email) {
         driveAccessToken = "";
         driveTokenExpiresAt = 0;
       }
+      driveConfig.email = cleanedEmail;
       driveConfig.clientId = cleanedId;
       driveConfig.alsoDownload = driveAlsoDownloadInput.checked;
       driveConfig.includeCsvPdf = driveIncludeCsvPdfInput.checked;
       saveDriveConfig();
+      updateBackupStatusUI();
       showToast("ড্রাইভ সেটিংস সেভ হয়েছে।", "success");
     });
 
     connectDriveBtn.addEventListener("click", async () => {
+      driveConfig.email = driveEmailInput.value.trim() || DEFAULT_DRIVE_EMAIL;
       driveConfig.clientId = driveClientIdInput.value.trim();
       driveConfig.alsoDownload = driveAlsoDownloadInput.checked;
       driveConfig.includeCsvPdf = driveIncludeCsvPdfInput.checked;
@@ -2840,6 +3044,7 @@
     });
 
     listDriveBackupsBtn.addEventListener("click", async () => {
+      driveConfig.email = driveEmailInput.value.trim() || DEFAULT_DRIVE_EMAIL;
       driveConfig.clientId = driveClientIdInput.value.trim();
       saveDriveConfig();
       if (!driveConfig.clientId) {
