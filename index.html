@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -2119,17 +2120,24 @@
         backupReadyList.appendChild(shareBtn);
       }
 
-      // 2. Individual Phone Storage download buttons (never blocked by multi-download popup blocker)
+      // 2. Individual Phone Storage download + per-file Drive share buttons
       fileItems.forEach((item) => {
+        const row = document.createElement("div");
+        row.style.display = "flex";
+        row.style.gap = "6px";
+
         const dlBtn = document.createElement("button");
         dlBtn.type = "button";
         dlBtn.className = "backup-ready-btn";
+        dlBtn.style.flex = "1";
         const sizeKb = Math.max(1, Math.round(item.blob.size / 1024));
         const labelText = document.createElement("span");
-        labelText.textContent = `💾 ফোনে সেভ: ${item.filename}`;
+        labelText.textContent = `💾 ${item.filename}`;
+        labelText.style.wordBreak = "break-all";
         const sizeSpan = document.createElement("span");
         sizeSpan.style.color = "#64748b";
-        sizeSpan.style.fontSize = "0.78rem";
+        sizeSpan.style.fontSize = "0.75rem";
+        sizeSpan.style.whiteSpace = "nowrap";
         sizeSpan.textContent = `${sizeKb} KB`;
         dlBtn.appendChild(labelText);
         dlBtn.appendChild(sizeSpan);
@@ -2138,7 +2146,32 @@
           saveBackupMeta({ lastPhoneBackupAt: nowIso(), lastFormats: formatLabel });
           showToast(`ডাউনলোড শুরু হয়েছে: ${item.filename}`, "success");
         });
-        backupReadyList.appendChild(dlBtn);
+        row.appendChild(dlBtn);
+
+        if (!driveAlreadyUploaded) {
+          const singleShareBtn = document.createElement("button");
+          singleShareBtn.type = "button";
+          singleShareBtn.className = "backup-ready-btn";
+          singleShareBtn.style.width = "auto";
+          singleShareBtn.style.padding = "10px 12px";
+          singleShareBtn.style.background = "#ccfbf1";
+          singleShareBtn.style.borderColor = "#0f766e";
+          singleShareBtn.style.color = "#115e59";
+          singleShareBtn.textContent = "☁️";
+          singleShareBtn.title = "শুধু এই ফাইলটি ড্রাইভে শেয়ার করুন";
+          singleShareBtn.addEventListener("click", async () => {
+            const res = await shareFilesToDriveSheet([item]);
+            if (res.shared) {
+              saveBackupMeta({ lastDriveBackupAt: nowIso(), lastFormats: formatLabel });
+              showToast(`${item.filename} শেয়ার মেনুতে পাঠানো হয়েছে!`, "success");
+            } else if (!res.aborted) {
+              showToast("এই ফাইলটি সরাসরি শেয়ার করা যায়নি। বামের বাটন থেকে ফোনে সেভ করে ড্রাইভে আপলোড করুন।", "error");
+            }
+          });
+          row.appendChild(singleShareBtn);
+        }
+
+        backupReadyList.appendChild(row);
       });
 
       // 3. Guaranteed Native Android Print -> Save as PDF button
@@ -2773,11 +2806,27 @@
       return res.json();
     }
 
+    function buildShareableFiles(fileItems, forceTextPlainForJsonCsv = false) {
+      return fileItems.map((item) => {
+        const lower = String(item.filename || "").toLowerCase();
+        const mime =
+          forceTextPlainForJsonCsv && (lower.endsWith(".json") || lower.endsWith(".csv") || item.mimeType === "application/json")
+            ? "text/plain"
+            : item.mimeType;
+        return new File([item.blob], item.filename, { type: mime });
+      });
+    }
+
     async function shareFilesToDriveSheet(fileItems) {
-      if (typeof File !== "function" || !navigator.share) return { shared: false, aborted: false };
-      const files = fileItems.map((item) => new File([item.blob], item.filename, { type: item.mimeType }));
+      if (typeof File !== "function" || !navigator.share) return { shared: false, aborted: false, reason: "unsupported" };
+      // Android Chrome Web Share API blocks 'application/json' MIME type!
+      // Fallback to 'text/plain' while keeping the original .json / .csv filename.
+      let files = buildShareableFiles(fileItems, false);
       if (navigator.canShare && !navigator.canShare({ files })) {
-        return { shared: false, aborted: false };
+        files = buildShareableFiles(fileItems, true);
+        if (!navigator.canShare({ files })) {
+          return { shared: false, aborted: false, reason: "type_blocked" };
+        }
       }
       try {
         await navigator.share({
@@ -2790,7 +2839,7 @@
         if (err && err.name === "AbortError") {
           return { shared: false, aborted: true };
         }
-        return { shared: false, aborted: false };
+        return { shared: false, aborted: false, reason: err ? err.name : "error" };
       }
     }
 
