@@ -1,4 +1,3 @@
-
 const CACHE_NAME = "daily-accounts-pwa-v5";
 const APP_ASSETS = [
   "./",
@@ -30,7 +29,6 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const reqUrl = new URL(event.request.url);
 
-  // Skip Google OAuth & Drive API calls from cache
   if (
     reqUrl.hostname.includes("googleapis.com") ||
     reqUrl.hostname.includes("accounts.google.com")
@@ -38,7 +36,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Network-first for HTML pages so GitHub updates load immediately
   const isHtmlRequest =
     event.request.mode === "navigate" ||
     reqUrl.pathname.endsWith("/") ||
@@ -59,7 +56,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-first for other assets (manifest, CDN PDF scripts)
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
