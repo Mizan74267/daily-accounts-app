@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "daily-accounts-pwa-v4";
+const CACHE_NAME = "daily-accounts-pwa-v5";
 const APP_ASSETS = [
   "./",
   "./index.html",
