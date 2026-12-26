@@ -53,10 +53,10 @@ jobs:
       - name: Initialize Capacitor Android project
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/filesystem @capacitor/share
           npx cap init "Daily Accounts" "com.mizanur.dailyaccounts" --web-dir=www
           npx cap add android
-          npx cap copy android
+          npx cap sync android
 
       - name: Build Debug APK
         working-directory: android
