@@ -1,19 +1,12 @@
 {
   "name": "দৈনন্দিন হিসাব",
   "short_name": "হিসাব",
-  "description": "দৈনন্দিন আয়, খরচ, খাতভিত্তিক হিসাব ও ঋণ/বাকি ট্র্যাকার",
+  "description": "দৈনন্দিন আয়, খরচ ও ঋণ/বাকির হিসাব রাখার মোবাইল অ্যাপ (ড্রাইভ ও ফোন ব্যাকআপসহ)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f3f4f6",
   "theme_color": "#0f172a",
-  "icons": [
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ]
+  "lang": "bn"
 }
